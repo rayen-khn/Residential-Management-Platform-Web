@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil Principal - PiDev</title>
+    <script src="{{ asset('frontend/js/global-settings.js') }}"></script>
+    <script src="{{ asset('frontend/js/smart-translate.js') }}"></script>
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{{ asset('frontend/css/main-home.css') }}" as="style">
+    <link rel="preload" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" as="style">
+    
+    <!-- DNS prefetch for external resources -->
+    <link rel="dns-prefetch" href="https://demos.themeselection.com">
+    
+    <!-- CSS Dependencies -->
+    <link href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="{{ asset('frontend/css/main-home.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/page-loader.css') }}" rel="stylesheet">
+</head>
+<body style="background: transparent !important;">
+    {% include 'frontend/shared/_global_video_background.html.twig' %}
+<!-- Page Loader -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => {
+        if (window.SmartTranslate) {
+            let lang = localStorage.getItem('lang') || 'en';
+            SmartTranslate.init(lang);
+        }
+    }, 200);
+});
+</script>
+<div class="page-loader" id="pageLoader">
+    <div class="loader-content">
+        <div class="loader-spinner">
+            <span class="dot"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Layout Wrapper -->
+<div class="main-home-layout-wrapper">
+    <!-- Layout Container -->
+    <div class="main-home-page">
+        {% include 'frontend/shared/_main_navbar.html.twig' with {'active_tab': 'home'} %}
+
+        <!-- Content Wrapper -->
+        <div class="main-home-content-wrapper">
+            <div class="container-xxl flex-grow-1 container-p-y">
+
+                <!-- Beautiful Landing Page -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="main-home-landing-section">
+                            <!-- Hero Section -->
+                            <div class="main-home-hero row align-items-center mb-5" style="min-height:320px;">
+                                <div class="col-md-6 d-flex flex-column justify-content-center align-items-start">
+                                    <h1 class="main-home-hero-title">Welcome to Syndicati</h1>
+                                    <p class="main-home-hero-subtitle">Syndicati is your modern platform for community management, collaboration, and innovation. Join us to experience a new era of digital living and seamless communication.</p>
+                                </div>
+                                <div class="col-md-6 d-flex justify-content-center align-items-center">
+                                    <img src="{{ asset('images/home/home.png') }}" alt="Home" class="img-fluid fade-in-right" style="max-width:80%; border-radius:18px; box-shadow:0 8px 32px rgba(0,0,0,0.15);">
+                                </div>
+                            </div>
+                            <style>
+                            @keyframes fadeInRight {
+                                from { opacity: 0; transform: translateX(60px); }
+                                to { opacity: 1; transform: translateX(0); }
+                            }
+                            .fade-in-right {
+                                animation: fadeInRight 1.2s cubic-bezier(.4,0,.2,1) both;
+                            }
+                            </style>
+
+                            <!-- Video Spotlight Section -->
+                            <div class="row mb-5">
+                                <div class="col-12">
+                                    <div class="confer-landing-glass p-5 rounded-5 border border-white border-opacity-10 position-relative overflow-hidden" style="background: rgba(138, 43, 226, 0.05); backdrop-filter: blur(20px);">
+                                        <div class="confer-bg-glow primary" style="position: absolute; top: -100px; right: -100px; width: 300px; height: 300px; background: #8a2be2; filter: blur(100px); opacity: 0.2;"></div>
+                                        
+                                        <div class="row align-items-center position-relative" style="z-index: 1;">
+                                            <div class="col-lg-7">
+                                                <div class="d-flex align-items-center gap-3 mb-3">
+                                                    <div class="confer-status-pill" style="background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.2); padding: 0.35rem 0.85rem; border-radius: 100px; color: #00d2ff; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                        <span class="pulse-dot" style="width: 8px; height: 8px; background: #00d2ff; border-radius: 50%; animation: pulse 1.5s infinite;"></span>
+                                                        <span>Live Spotlight Active</span>
+                                                    </div>
+                                                </div>
+                                                <h2 class="text-white fw-bold mb-3" style="font-size: 2.5rem; letter-spacing: -1px;">Connect with <span class="text-primary-gradient">Real-time</span> Video</h2>
+                                                <p class="text-white-50 fs-5 mb-4">High-performance video conferencing powered by LiveKit. Start a session or join one with a room code.</p>
+                                                                                                <div class="d-flex flex-wrap gap-3">
+                                                    <button id="host-conference-btn" class="btn btn-primary-gradient px-4 py-3 rounded-4 fw-bold shadow-lg confer-host-trigger">
+                                                        <i class="bx bx-video me-2"></i>Host a Session
+                                                    </button>
+                                                    <button id="join-conference-btn" class="btn btn-white bg-opacity-10 text-white px-4 py-3 rounded-4 border border-white border-opacity-10 fw-bold confer-join-trigger">
+                                                        <i class="bx bx-hash me-2"></i>Join by Code
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-5 d-none d-lg-block">
+                                                <div class="confer-preview-stack position-relative ms-4">
+                                                    <div class="glass-card p-2 rounded-4 rotate-3" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); transform: rotate(3deg);">
+                                                        <img src="https://images.unsplash.com/photo-1588196749597-9ff075ee6b5b?w=500&h=300&fit=crop" class="rounded-3 img-fluid" alt="Meeting Preview">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <style>
+                                .text-primary-gradient { background: linear-gradient(135deg, #8a2be2, #00d2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+                                .btn-primary-gradient { background: linear-gradient(135deg, #8a2be2, #00d2ff); border: none; color: #fff; }
+                                .btn-primary-gradient:hover { filter: brightness(1.1); transform: translateY(-2px); transition: 0.3s; }
+                                @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+                            </style>
+
+
+                            <!-- Features Grid -->
+                            <div class="main-home-features-grid">
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">🎨</div>
+                                    <h4>Beautiful Design</h4>
+                                    <p>Stunning liquid glass aesthetics that captivate and inspire</p>
+                                </div>
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">⚡</div>
+                                    <h4>Lightning Fast</h4>
+                                    <p>Optimized performance that delivers results in milliseconds</p>
+                                </div>
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">🔒</div>
+                                    <h4>Secure & Reliable</h4>
+                                    <p>Enterprise-grade security with 99.9% uptime guarantee</p>
+                                </div>
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">🌍</div>
+                                    <h4>Global Scale</h4>
+                                    <p>Built to serve millions of users worldwide</p>
+                                </div>
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">🛠️</div>
+                                    <h4>Easy Integration</h4>
+                                    <p>Seamless integration with your existing workflow</p>
+                                </div>
+                                <div class="main-home-feature-card">
+                                    <div class="main-home-feature-icon">📱</div>
+                                    <h4>Mobile First</h4>
+                                    <p>Perfect experience across all devices and platforms</p>
+                                </div>
+                            </div>
+
+                            <!-- Stats Section -->
+                            <div class="main-home-stats-section">
+                                <div class="main-home-stat-item">
+                                    <div class="main-home-stat-number">10K+</div>
+                                    <div class="main-home-stat-label">Happy Users</div>
+                                </div>
+                                <div class="main-home-stat-item">
+                                    <div class="main-home-stat-number">99.9%</div>
+                                    <div class="main-home-stat-label">Uptime</div>
+                                </div>
+                                <div class="main-home-stat-item">
+                                    <div class="main-home-stat-number">24/7</div>
+                                    <div class="main-home-stat-label">Support</div>
+                                </div>
+                                <div class="main-home-stat-item">
+                                    <div class="main-home-stat-number">50+</div>
+                                    <div class="main-home-stat-label">Countries</div>
+                                </div>
+                            </div>
+
+                            <!-- Testimonials Section -->
+                            <div class="main-home-testimonials-section">
+                                <h3 class="main-home-section-title">What Our Users Say</h3>
+                                <div class="main-home-testimonials-grid">
+                                    <div class="main-home-testimonial-card">
+                                        <div class="main-home-testimonial-content">
+                                            <p>"This platform has completely transformed how we work. The liquid glass design is absolutely stunning!"</p>
+                                        </div>
+                                        <div class="main-home-testimonial-author">
+                                            <div class="main-home-author-avatar">👨‍💼</div>
+                                            <div class="main-home-author-info">
+                                                <h4>Alex Johnson</h4>
+                                                <span>CEO, TechCorp</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="main-home-testimonial-card">
+                                        <div class="main-home-testimonial-content">
+                                            <p>"The performance is incredible. Lightning fast and reliable. Highly recommended!"</p>
+                                        </div>
+                                        <div class="main-home-testimonial-author">
+                                            <div class="main-home-author-avatar">👩‍💻</div>
+                                            <div class="main-home-author-info">
+                                                <h4>Sarah Chen</h4>
+                                                <span>Lead Developer</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="main-home-testimonial-card">
+                                        <div class="main-home-testimonial-content">
+                                            <p>"Beautiful design meets powerful functionality. This is the future of web applications."</p>
+                                        </div>
+                                        <div class="main-home-testimonial-author">
+                                            <div class="main-home-author-avatar">👨‍🎨</div>
+                                            <div class="main-home-author-info">
+                                                <h4>Mike Rodriguez</h4>
+                                                <span>Design Director</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pricing Section -->
+                            <div class="main-home-pricing-section">
+                                <h3 class="main-home-section-title">Choose Your Plan</h3>
+                                <div class="main-home-pricing-grid">
+                                    <div class="main-home-pricing-card">
+                                        <div class="main-home-pricing-header">
+                                            <h4>Starter</h4>
+                                            <div class="main-home-pricing-price">
+                                                <span class="main-home-price-currency">$</span>
+                                                <span class="main-home-price-amount">29</span>
+                                                <span class="main-home-price-period">/month</span>
+                                            </div>
+                                        </div>
+                                        <div class="main-home-pricing-features">
+                                            <div class="main-home-feature-item">✅ Up to 5 projects</div>
+                                            <div class="main-home-feature-item">✅ 10GB storage</div>
+                                            <div class="main-home-feature-item">✅ Email support</div>
+                                            <div class="main-home-feature-item">✅ Basic analytics</div>
+                                        </div>
+                                        <button class="main-home-pricing-btn">Get Started</button>
+                                    </div>
+                                    <div class="main-home-pricing-card main-home-pricing-featured">
+                                        <div class="main-home-pricing-badge">Most Popular</div>
+                                        <div class="main-home-pricing-header">
+                                            <h4>Professional</h4>
+                                            <div class="main-home-pricing-price">
+                                                <span class="main-home-price-currency">$</span>
+                                                <span class="main-home-price-amount">79</span>
+                                                <span class="main-home-price-period">/month</span>
+                                            </div>
+                                        </div>
+                                        <div class="main-home-pricing-features">
+                                            <div class="main-home-feature-item">✅ Unlimited projects</div>
+                                            <div class="main-home-feature-item">✅ 100GB storage</div>
+                                            <div class="main-home-feature-item">✅ Priority support</div>
+                                            <div class="main-home-feature-item">✅ Advanced analytics</div>
+                                            <div class="main-home-feature-item">✅ API access</div>
+                                        </div>
+                                        <button class="main-home-pricing-btn main-home-pricing-btn-primary">Get Started</button>
+                                    </div>
+                                    <div class="main-home-pricing-card">
+                                        <div class="main-home-pricing-header">
+                                            <h4>Enterprise</h4>
+                                            <div class="main-home-pricing-price">
+                                                <span class="main-home-price-currency">$</span>
+                                                <span class="main-home-price-amount">199</span>
+                                                <span class="main-home-price-period">/month</span>
+                                            </div>
+                                        </div>
+                                        <div class="main-home-pricing-features">
+                                            <div class="main-home-feature-item">✅ Everything in Pro</div>
+                                            <div class="main-home-feature-item">✅ Unlimited storage</div>
+                                            <div class="main-home-feature-item">✅ 24/7 phone support</div>
+                                            <div class="main-home-feature-item">✅ Custom integrations</div>
+                                            <div class="main-home-feature-item">✅ Dedicated manager</div>
+                                        </div>
+                                        <button class="main-home-pricing-btn">Contact Sales</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- FAQ Section -->
+                            <div class="main-home-faq-section">
+                                <h3 class="main-home-section-title">Frequently Asked Questions</h3>
+                                <div class="main-home-faq-grid">
+                                    <div class="main-home-faq-item">
+                                        <div class="main-home-faq-question">
+                                            <h4>How does the liquid glass design work?</h4>
+                                            <span class="main-home-faq-icon">+</span>
+                                        </div>
+                                        <div class="main-home-faq-answer">
+                                            <p>Our liquid glass design uses advanced CSS techniques including backdrop-filter, gradient overlays, and smooth animations to create a stunning visual experience.</p>
+                                        </div>
+                                    </div>
+                                    <div class="main-home-faq-item">
+                                        <div class="main-home-faq-question">
+                                            <h4>Is there a free trial available?</h4>
+                                            <span class="main-home-faq-icon">+</span>
+                                        </div>
+                                        <div class="main-home-faq-answer">
+                                            <p>Yes! We offer a 14-day free trial for all our plans. No credit card required to get started.</p>
+                                        </div>
+                                    </div>
+                                    <div class="main-home-faq-item">
+                                        <div class="main-home-faq-question">
+                                            <h4>Can I cancel anytime?</h4>
+                                            <span class="main-home-faq-icon">+</span>
+                                        </div>
+                                        <div class="main-home-faq-answer">
+                                            <p>Absolutely! You can cancel your subscription at any time with no cancellation fees or penalties.</p>
+                                        </div>
+                                    </div>
+                                    <div class="main-home-faq-item">
+                                        <div class="main-home-faq-question">
+                                            <h4>Do you offer custom solutions?</h4>
+                                            <span class="main-home-faq-icon">+</span>
+                                        </div>
+                                        <div class="main-home-faq-answer">
+                                            <p>Yes! Our Enterprise plan includes custom integrations and dedicated support to meet your specific needs.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CTA Section -->
+                            <div class="main-home-cta-section">
+                                <div class="main-home-cta-content">
+                                    <h2>Ready to Get Started?</h2>
+                                    <p>Join thousands of users who are already experiencing the future of web applications.</p>
+                                    <div class="main-home-cta-buttons">
+                                        <button class="main-home-btn main-home-btn-primary">Start Free Trial</button>
+                                        <button class="main-home-btn main-home-btn-secondary">Schedule Demo</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Dynamic Island -->
+            <footer class="main-home-footer-island">
+                <div class="main-home-footer-content">
+                    <!-- Left Side - Made with Love -->
+                    <div class="main-home-footer-left">
+                        <div class="main-home-made-with-love">
+                            <span class="main-home-copyright-text">
+                                © <script>document.write(new Date().getFullYear());</script>
+                            </span>
+                            <span class="main-home-love-text">
+                                Made with <span class="main-home-heart">❤️</span> by
+                                <span class="main-home-author-name">Mohamed Amine Essaidi</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Right Side - Quick Links -->
+                    <div class="main-home-footer-right">
+                        <div class="main-home-footer-links">
+                            <a href="#" class="main-home-footer-link" title="Documentation">
+                                <span class="main-home-link-icon">📚</span>
+                                <span class="main-home-link-text">Docs</span>
+                            </a>
+                            <a href="#" class="main-home-footer-link" title="Support">
+                                <span class="main-home-link-icon">💬</span>
+                                <span class="main-home-link-text">Support</span>
+                            </a>
+                            <a href="#" class="main-home-footer-link" title="GitHub">
+                                <span class="main-home-link-icon">🐙</span>
+                                <span class="main-home-link-text">GitHub</span>
+                            </a>
+                            <a href="#" class="main-home-footer-link" title="License">
+                                <span class="main-home-link-icon">📄</span>
+                                <span class="main-home-link-text">License</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript Dependencies - defer for non-blocking load -->
+<script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
+<script src="{{ asset('frontend/js/main-home.js') }}" defer></script>
+<script src="{{ asset('js/page-loader.js') }}"></script>
+{% include 'frontend/shared/_scroll_pill.html.twig' %}
+{% include 'frontend/video_conference/_modal.html.twig' %}
+<link href="{{ asset('frontend/css/scroll-pill.css') }}" rel="stylesheet">
+<script src="{{ asset('frontend/js/scroll-pill.js') }}" defer></script>
+</body>
+</html>

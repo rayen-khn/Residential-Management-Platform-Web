@@ -1,0 +1,1258 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Forum - Liquid Glass Admin{% endblock %}
+
+{% block stylesheets %}
+    <link href="{{ asset('frontend/css/glass_switcher.css') }}" rel="stylesheet">
+    <style>
+        /* Hide Scrollbar Global */
+        html, body, .admin-shell, .layout-wrapper, .layout-page, .content-wrapper, .container-xxl {
+            scrollbar-width: none !important; /* Firefox */
+            -ms-overflow-style: none !important; /* IE 10+ */
+            overflow-x: hidden !important; /* Force no horizontal scroll */
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar,
+        .admin-shell::-webkit-scrollbar, .layout-wrapper::-webkit-scrollbar, 
+        .layout-page::-webkit-scrollbar, .content-wrapper::-webkit-scrollbar, 
+        .container-xxl::-webkit-scrollbar {
+            display: none !important; /* Chrome/Safari/Webkit */
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        /* Ensure box-sizing prevents padding overflow */
+        .users-edit-modal, .users-edit-modal * {
+            box-sizing: border-box !important;
+        }
+
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        .users-edit-modal {
+            display: none;
+            position: relative !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100%;
+            z-index: 10;
+            padding: 0 !important; /* REMOVED PADDING */
+            align-items: flex-start; 
+            justify-content: flex-start; 
+            background: transparent; 
+        }
+        .users-edit-modal::-webkit-scrollbar { display: none; /* Chrome/Safari/Webkit */ }
+
+        .users-edit-modal.active {
+            display: flex;
+            animation: modalFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .users-edit-modal-card {
+            background: transparent !important; /* REMOVED BACKGROUND */
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important; 
+            box-shadow: none !important; 
+            width: 100% !important;
+            max-width: 100% !important; 
+            margin: 0 !important; 
+            
+            /* Vertical Constraints */
+            min-height: auto !important; 
+            display: flex !important;
+            flex-direction: column !important;
+
+            border-radius: 0 !important;
+            overflow: visible; 
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .users-edit-modal-header {
+            flex-shrink: 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1.5rem 2rem !important; /* REDUCED PADDING */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent; 
+        }
+        .users-edit-modal-header h3 {
+            font-size: 2rem !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.04em !important;
+            margin: 0 !important;
+            color: #fff !important;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .users-edit-modal-subtitle {
+            font-size: 1rem !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+            margin-top: 0.5rem !important;
+            font-weight: 500;
+        }
+        .users-edit-modal-close {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 50% !important;
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 1.6rem !important;
+            display: flex !important;
+            align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        .users-edit-modal-close:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: rotate(180deg) scale(1.1);
+            color: #fff !important;
+        }
+        .users-edit-modal-body {
+            padding: 2rem !important; /* REDUCED PADDING */
+            overflow-y: visible !important; 
+            flex-grow: 1; 
+            
+            /* Hide scrollbar completely */
+            scrollbar-width: none; 
+            -ms-overflow-style: none; 
+        }
+        .users-edit-modal-body::-webkit-scrollbar {
+            display: none; /* Chrome/Safari/Webkit */
+        }
+
+        /* Obsidian Form Styling */
+        .glass-form-group {
+            margin-bottom: 1.5rem; /* REDUCED MARGIN */
+        }
+        .glass-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.3) !important;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.3s ease;
+        }
+        .glass-form-group:focus-within .glass-label { color: rgba(255, 255, 255, 0.8) !important; transform: translateX(5px); }
+        .glass-input, .form-control.bg-dark {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 20px !important;
+            padding: 1.2rem 1.6rem !important;
+            color: #fff !important;
+            font-size: 1.1rem !important;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5) !important;
+        }
+        .glass-input:focus, .form-control.bg-dark:focus {
+            background: rgba(0, 0, 0, 0.7) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 40px rgba(0,0,0,0.4) !important;
+            outline: none !important;
+            transform: scale(1.01) translateY(-2px);
+        }
+
+        /* Obsidian View Details */
+        .glass-view-row {
+            display: flex;
+            align-items: flex-start; /* ALIGNED TO TOP FOR LONG TEXT */
+            padding: 1.8rem 2.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .glass-view-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(12px) scale(1.01);
+            box-shadow: -20px 0 40px rgba(0,0,0,0.3);
+        }
+        .glass-view-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.25) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            width: 180px;
+            flex-shrink: 0;
+        }
+        .glass-view-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            flex: 1;
+            word-break: break-all !important; /* PREVENTS OVERFLOW ON LONG STRINGS */
+            white-space: pre-wrap !important; /* PRESERVES LINE BREAKS */
+            line-height: 1.6;
+        }
+
+        /* Obsidian Buttons */
+        .users-btn-modify {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%) !important;
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            letter-spacing: 0.04em !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            cursor: pointer !important; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
+        }
+        .users-btn-modify:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.1) !important;
+        }
+        .users-btn-delete {
+            background: rgba(255, 59, 48, 0.05) !important;
+            color: #ff3b30 !important;
+            border: 1px solid rgba(255, 59, 48, 0.15) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            cursor: pointer !important;
+            transition: all 0.4s ease !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            backdrop-filter: blur(5px);
+        }
+        .users-btn-delete:hover {
+            background: rgba(255, 59, 48, 0.15) !important;
+            border-color: #ff3b30 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 59, 48, 0.2) !important;
+        }
+        .users-btn-cancel, .users-btn-discard {
+            background: rgba(255, 255, 255, 0.02) !important;
+            color: rgba(255, 255, 255, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        .users-btn-cancel:hover { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; }
+
+        /* Badge Styles Cleanup */
+        .badge-premium-admin { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* Premium Switcher Styles (Unified) */
+        .premium-switcher-container {
+            padding: 4px;
+            background: rgba(10, 10, 10, 0.45);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 100px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 10;
+            min-width: 400px;
+        }
+        .premium-switcher-pill { display: flex; position: relative; width: 100%; height: 44px; }
+        .premium-switcher-slider {
+            position: absolute; top: 0; left: 0; height: 100%;
+            background: var(--accent-gradient, linear-gradient(90deg, #00c6ff 0%, #0072ff 100%));
+            border-radius: 100px; box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); z-index: 1; pointer-events: none;
+        }
+        .premium-switcher-tab {
+            flex: 1; position: relative; z-index: 2; background: transparent; border: none;
+            color: rgba(255, 255, 255, 0.55); font-weight: 700; font-size: 0.95rem;
+            letter-spacing: 0.03em; cursor: pointer; transition: all 0.3s ease;
+            white-space: nowrap; outline: none; display: flex; align-items: center; justify-content: center;
+            padding: 0 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .premium-switcher-tab.active { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .premium-switcher-tab:hover:not(.active) { color: #fff; background: rgba(255, 255, 255, 0.05); border-radius: 100px; }
+
+        /* Badge Styles */
+        .badge-neon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .badge-neon-discussion { background: rgba(0, 198, 255, 0.15); color: #00c6ff; border-color: rgba(0, 198, 255, 0.3); }
+        .badge-neon-announcement { background: rgba(255, 45, 146, 0.15); color: #ff2d92; border-color: rgba(255, 45, 146, 0.3); }
+        .badge-neon-suggestion { background: rgba(0, 230, 118, 0.15); color: #00e676; border-color: rgba(0, 230, 118, 0.3); }
+        .badge-neon-info { background: rgba(255, 193, 7, 0.15); color: #ffc107; border-color: rgba(255, 193, 7, 0.3); }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'admin/_dashboard_header.html.twig' with { 'title': 'Forum' } %}
+
+<div class="users-pagination-wrapper" style="margin-top: 2rem; display: flex; justify-content: center;">
+    <div class="premium-switcher-container">
+        <div class="premium-switcher-pill">
+            <div class="premium-switcher-slider" id="forum-switcher-slider"></div>
+            <button class="premium-switcher-tab active" data-page="1">Publications</button>
+            <button class="premium-switcher-tab" data-page="2">Commentaires</button>
+            <button class="premium-switcher-tab" data-page="3">Reactions</button>
+        </div>
+    </div>
+</div>
+
+<div id="forum-content" class="forum-content" style="margin-top: 1.5rem;">
+    <!-- Page 1: Publications -->
+    <div class="forum-page-content" data-page="1">
+        <div class="glass-table-container">
+            <div id="forumPubGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Publications</h3>
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="glass-btn-save" id="forum-btn-add-pub" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                            <i class="bx bx-plus"></i> Add Publication
+                        </button>
+                    </div>
+
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input forum-pub-search-input" placeholder="Search publications...">
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active forum-pub-sort-option" data-value="date" onclick="selectPubSortPill(this)">Date</div>
+                            <div class="glass-pill forum-pub-sort-option" data-value="name" onclick="selectPubSortPill(this)">Topic</div>
+                            <div class="glass-pill forum-pub-sort-option" data-value="author" onclick="selectPubSortPill(this)">Author</div>
+                            <button class="glass-pagination-btn" id="forum-pub-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="forum-pub-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="forum-pub-table">
+                            <thead>
+                                <tr>
+                                    <th>Topic</th>
+                                    <th>Category</th>
+                                    <th>Author</th>
+                                    <th>Date</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forum-pub-table-body">
+                                <!-- Table rows rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="glass-pagination-bar" id="forum-pub-pagination">
+                        <button class="glass-pagination-btn" id="forum-pub-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="forum-pub-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="forum-pub-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div><!-- End .glass-switcher-face-main -->
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="pub-view-face">
+                    <div id="pub-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Publication Details</h3>
+                                    <p class="users-edit-modal-subtitle">View complete publication information</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('pub-view-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Topic</div>
+                                        <div class="glass-view-value" id="view-pub-topic">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Author</div>
+                                        <div class="glass-view-value" id="view-pub-author">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Category</div>
+                                        <div class="glass-view-value" id="view-pub-category">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Date</div>
+                                        <div class="glass-view-value" id="view-pub-date">-</div>
+                                    </div>
+                                    <div class="glass-view-row" style="flex-direction: column; align-items: flex-start;">
+                                        <div class="glass-view-label" style="width: 100%; margin-bottom: 0.5rem;">Description</div>
+                                        <div class="glass-view-value" id="view-pub-description" style="line-height: 1.6; opacity: 0.8;">-</div>
+                                    </div>
+                                    <div class="glass-view-row" id="view-pub-image-row" style="display: none; flex-direction: column; align-items: center;">
+                                        <img id="view-pub-image" src="" alt="Publication Image" style="max-width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-pub-modify-btn">
+                                        <i class="bx bx-edit"></i> Modify Publication
+                                    </button>
+                                    <form id="view-pub-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                        <input type="hidden" name="_token" id="view-pub-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete">
+                                            <i class="bx bx-trash"></i> Delete Publication
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="pub-edit-face">
+                    <div id="pub-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Edit Publication</h3>
+                                    <p class="users-edit-modal-subtitle">Modify the publication and save changes.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('pub-edit-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if pubEditForm is defined %}
+                                {{ form_start(pubEditForm, { 'attr': { 'id': 'pub-edit-form', 'method': 'post', 'action': '', 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(pubEditForm.titre_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '5' } }) }}
+                                <div class="validation-container" data-field="titre_pub"></div>
+                                {{ form_row(pubEditForm.description_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'style': 'height: 120px;', 'required': 'required', 'minlength': '20' } }) }}
+                                <div class="validation-container" data-field="description_pub"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(pubEditForm.categorie_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="categorie_pub"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form_row(pubEditForm.image_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="image_pub"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('pub-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Publication</button>
+                                </div>
+                                {{ form_end(pubEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-extra" id="pub-add-face">
+                    <div id="pub-add-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Add Publication</h3>
+                                    <p class="users-edit-modal-subtitle">Create a new forum publication.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('pub-add-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if pubAddForm is defined %}
+                                {{ form_start(pubAddForm, { 'attr': { 'id': 'pub-add-form', 'method': 'post', 'action': path('admin_forum_pub_add'), 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(pubAddForm.titre_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '5' } }) }}
+                                <div class="validation-container" data-field="titre_pub"></div>
+                                {{ form_row(pubAddForm.description_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'style': 'height: 120px;', 'required': 'required', 'minlength': '20' } }) }}
+                                <div class="validation-container" data-field="description_pub"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(pubAddForm.categorie_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="categorie_pub"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form_row(pubAddForm.image_pub, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="image_pub"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('pub-add-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-plus"></i> Post Publication</button>
+                                </div>
+                                {{ form_end(pubAddForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- End #forumPubGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div><!-- End Page 1 -->
+
+    <!-- Page 2: Commentaires -->
+    <div class="forum-page-content" data-page="2" style="display: none;">
+        <div class="glass-table-container">
+            <div id="forumCommentGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Commentaires</h3>
+                    </div>
+
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input forum-comment-search-input" placeholder="Search comments...">
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active forum-comment-sort-option" data-value="date" onclick="selectCommentSortPill(this)">Date</div>
+                            <div class="glass-pill forum-comment-sort-option" data-value="author" onclick="selectCommentSortPill(this)">Author</div>
+                            <div class="glass-pill forum-comment-sort-option" data-value="publication" onclick="selectCommentSortPill(this)">Publication</div>
+                            <button class="glass-pagination-btn" id="forum-comment-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="forum-comment-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="forum-comment-table">
+                            <thead>
+                                <tr>
+                                    <th>Commentaire</th>
+                                    <th>Publication</th>
+                                    <th>Author</th>
+                                    <th>Date</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forum-comment-table-body">
+                                <!-- Table rows rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="glass-pagination-bar" id="forum-comment-pagination">
+                        <button class="glass-pagination-btn" id="forum-comment-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="forum-comment-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="forum-comment-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="comment-view-face">
+                    <div id="comment-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Comment Details</h3>
+                                    <p class="users-edit-modal-subtitle">View comment content and metadata.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('comment-view-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Author</div>
+                                        <div class="glass-view-value" id="view-comment-author">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Publication</div>
+                                        <div class="glass-view-value" id="view-comment-pub">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Date</div>
+                                        <div class="glass-view-value" id="view-comment-date">-</div>
+                                    </div>
+                                    <div class="glass-view-row" style="flex-direction: column; align-items: flex-start;">
+                                        <div class="glass-view-label" style="width: 100%; margin-bottom: 0.5rem;">Commentaire</div>
+                                        <div class="glass-view-value" id="view-comment-text" style="line-height: 1.6; opacity: 0.8;">-</div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-comment-modify-btn">
+                                        <i class="bx bx-edit"></i> Modify Comment
+                                    </button>
+                                    <form id="view-comment-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                        <input type="hidden" name="_token" id="view-comment-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete">
+                                            <i class="bx bx-trash"></i> Delete Comment
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="comment-edit-face">
+                    <div id="comment-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Edit Comment</h3>
+                                    <p class="users-edit-modal-subtitle">Modify the comment text and save changes.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('comment-edit-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if commentEditForm is defined %}
+                                {{ form_start(commentEditForm, { 'attr': { 'id': 'comment-edit-form', 'method': 'post', 'action': '', 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh' } }) }}
+                                
+                                {{ form_row(commentEditForm.description_commentaire, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'style': 'height: 120px;', 'required': 'required', 'minlength': '5' } }) }}
+                                <div class="validation-container" data-field="description_commentaire"></div>
+                                {{ form_row(commentEditForm.visibility, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="visibility"></div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('comment-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Comment</button>
+                                </div>
+                                {{ form_end(commentEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- End #forumCommentGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div><!-- End Page 2 -->
+
+    <!-- Page 3: Reactions -->
+    <div class="forum-page-content" data-page="3" style="display: none;">
+        <div class="glass-table-container">
+            <div id="forumReactionGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Reactions</h3>
+                    </div>
+
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input forum-reaction-search-input" placeholder="Search reactions (kind, reason, user)...">
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active forum-reaction-sort-option" data-value="date" onclick="selectReactionSortPill(this)">Date</div>
+                            <div class="glass-pill forum-reaction-sort-option" data-value="kind" onclick="selectReactionSortPill(this)">Kind</div>
+                            <div class="glass-pill forum-reaction-sort-option" data-value="author" onclick="selectReactionSortPill(this)">Author</div>
+                            <button class="glass-pagination-btn" id="forum-reaction-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="forum-reaction-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="forum-reaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Kind</th>
+                                    <th>Target</th>
+                                    <th>Author</th>
+                                    <th>Date</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forum-reaction-table-body">
+                                <!-- Table rows rendered by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="glass-pagination-bar" id="forum-reaction-pagination">
+                        <button class="glass-pagination-btn" id="forum-reaction-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="forum-reaction-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="forum-reaction-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="reaction-view-face">
+                    <div id="reaction-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Reaction Details</h3>
+                                    <p class="users-edit-modal-subtitle">View reaction content and metadata.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('reaction-view-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Author</div>
+                                        <div class="glass-view-value" id="view-reaction-author">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Kind</div>
+                                        <div class="glass-view-value" id="view-reaction-kind">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Target</div>
+                                        <div class="glass-view-value" id="view-reaction-target">-</div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Date</div>
+                                        <div class="glass-view-value" id="view-reaction-date">-</div>
+                                    </div>
+                                    <div class="glass-view-row" id="view-reaction-reason-row" style="flex-direction: column; align-items: flex-start;">
+                                        <div class="glass-view-label" style="width: 100%; margin-bottom: 0.5rem;">Reason / Emoji</div>
+                                        <div class="glass-view-value" id="view-reaction-reason" style="line-height: 1.6; opacity: 0.8;">-</div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-reaction-modify-btn">
+                                        <i class="bx bx-edit"></i> Modify Reaction
+                                    </button>
+                                    <form id="view-reaction-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                        <input type="hidden" name="_token" id="view-reaction-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete">
+                                            <i class="bx bx-trash"></i> Delete Reaction
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="reaction-edit-face">
+                    <div id="reaction-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Edit Reaction</h3>
+                                    <p class="users-edit-modal-subtitle">Modify reaction kind and details.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('reaction-edit-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if reactionEditForm is defined %}
+                                {{ form_start(reactionEditForm, { 'attr': { 'id': 'reaction-edit-form', 'method': 'post', 'action': '', 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh' } }) }}
+                                
+                                {{ form_row(reactionEditForm.kind, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="kind"></div>
+                                {{ form_row(reactionEditForm.emoji, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="emoji"></div>
+                                {{ form_row(reactionEditForm.report_reason, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="report_reason"></div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('reaction-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Reaction</button>
+                                </div>
+                                {{ form_end(reactionEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div><!-- End #forumReactionGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div><!-- End Page 2 -->
+</div>
+
+<script>
+    /**
+     * Standardized Glass Switcher Logic
+     */
+
+
+    // --- Data Templates ---
+    const publicationsData = [
+        {% for p in publications|default([]) %}
+            {{ [
+                p.titrePub,
+                p.categoriePub,
+                p.user ? (p.user.firstName ~ ' ' ~ p.user.lastName) : '-',
+                p.dateCreationPub ? p.dateCreationPub|date('Y-m-d H:i') : '',
+                p.id,
+                p.descriptionPub,
+                p.imagePub ? media_url(p.imagePub, 'forum_images') : '',
+                csrf_token('delete' ~ p.id)
+            ]|json_encode|raw }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const commentsData = [
+        {% for c in commentaires|default([]) %}
+            {{ [
+                (c.descriptionCommentaire|default(''))|slice(0, 50) ~ '...',
+                c.publication ? c.publication.titrePub : 'Deleted',
+                c.user ? (c.user.firstName ~ ' ' ~ c.user.lastName) : '-',
+                c.createdAt ? c.createdAt|date('Y-m-d H:i') : '',
+                c.idCommentaire,
+                c.descriptionCommentaire,
+                c.visibility ? 'true' : 'false',
+                csrf_token('delete' ~ c.idCommentaire)
+            ]|json_encode|raw }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const reactionsData = [
+        {% for r in reactions|default([]) %}
+            {{ [
+                r.kind,
+                r.publication ? 'Pub: ' ~ r.publication.titrePub : (r.commentaire ? 'Comm: ' ~ (r.commentaire.descriptionCommentaire|slice(0, 30)) : 'N/A'),
+                r.user ? (r.user.firstName ~ ' ' ~ r.user.lastName) : '-',
+                r.createdAt ? r.createdAt|date('Y-m-d H:i') : '',
+                r.idReaction,
+                r.emoji,
+                r.reportReason,
+                csrf_token('delete' ~ r.idReaction)
+            ]|json_encode|raw }}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const editPubUrlTemplate = "{{ path('admin_forum_pub_edit', {id: 'ID_PLACEHOLDER'}) }}";
+    const deletePubUrlTemplate = "{{ path('app_publication_delete', {id: 'ID_PLACEHOLDER'}) }}";
+    const deleteCommentUrlTemplate = "{{ path('forum_comment_delete', {id: 'ID_PLACEHOLDER'}) }}";
+    const editCommentUrlTemplate = "{{ path('admin_forum_comment_edit', {id: 'ID_PLACEHOLDER'}) }}";
+    const editReactionUrlTemplate = "{{ path('admin_forum_reaction_edit', {id: 'ID_PLACEHOLDER'}) }}";
+    const deleteReactionUrlTemplate = "{{ path('admin_forum_reaction_delete', {id: 'ID_PLACEHOLDER'}) }}";
+
+    // --- Table Management ---
+    let pubCurrentPage = 1;
+    let pubFilteredRows = [...publicationsData];
+    let pubSortValue = 'date';
+    let pubSortDirection = 'desc';
+
+    let commentCurrentPage = 1;
+    let commentFilteredRows = [...commentsData];
+    let commentSortValue = 'date';
+    let commentSortDirection = 'desc';
+
+    let reactionCurrentPage = 1;
+    let reactionFilteredRows = [...reactionsData];
+    let reactionSortValue = 'date';
+    let reactionSortDirection = 'desc';
+
+    const rowsPerPage = 10;
+
+    function updatePubSortDirIcon() {
+        const iconEl = document.getElementById('forum-pub-sort-dir-icon-svg');
+        if (!iconEl) return;
+        iconEl.innerHTML = pubSortDirection === 'asc'
+            ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>`
+            : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+
+    function updateCommentSortDirIcon() {
+        const iconEl = document.getElementById('forum-comment-sort-dir-icon-svg');
+        if (!iconEl) return;
+        iconEl.innerHTML = commentSortDirection === 'asc'
+            ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>`
+            : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+
+    function updateReactionSortDirIcon() {
+        const iconEl = document.getElementById('forum-reaction-sort-dir-icon-svg');
+        if (!iconEl) return;
+        iconEl.innerHTML = reactionSortDirection === 'asc'
+            ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>`
+            : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+
+    window.selectPubSortPill = function(pill) {
+        pubSortValue = pill.dataset.value;
+        document.querySelectorAll('.forum-pub-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        forumFilterSortPubs();
+    };
+
+    window.selectCommentSortPill = function(pill) {
+        commentSortValue = pill.dataset.value;
+        document.querySelectorAll('.forum-comment-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        forumFilterSortComments();
+    };
+
+    window.selectReactionSortPill = function(pill) {
+        reactionSortValue = pill.dataset.value;
+        document.querySelectorAll('.forum-reaction-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        forumFilterSortReactions();
+    };
+
+    function forumFilterSortPubs() {
+        const val = document.querySelector('.forum-pub-search-input').value.toLowerCase();
+        let rows = publicationsData.filter(d => d[0].toLowerCase().includes(val) || d[2].toLowerCase().includes(val) || d[5].toLowerCase().includes(val));
+        
+        let sortIdx = 3; // Date
+        if (pubSortValue === 'name') sortIdx = 0;
+        else if (pubSortValue === 'author') sortIdx = 2;
+
+        rows.sort((a,b) => {
+            let vA = a[sortIdx].toLowerCase(), vB = b[sortIdx].toLowerCase();
+            return pubSortDirection === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+
+        pubFilteredRows = rows;
+        pubCurrentPage = 1;
+        renderPubTable();
+    }
+
+    function forumFilterSortComments() {
+        const val = document.querySelector('.forum-comment-search-input').value.toLowerCase();
+        let rows = commentsData.filter(d => d[5].toLowerCase().includes(val) || d[1].toLowerCase().includes(val) || d[2].toLowerCase().includes(val));
+        
+        let sortIdx = 3; // Date
+        if (commentSortValue === 'author') sortIdx = 2;
+        else if (commentSortValue === 'publication') sortIdx = 1;
+
+        rows.sort((a,b) => {
+            let vA = a[sortIdx].toLowerCase(), vB = b[sortIdx].toLowerCase();
+            return commentSortDirection === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+
+        commentFilteredRows = rows;
+        commentCurrentPage = 1;
+        renderCommentTable();
+    }
+
+    function forumFilterSortReactions() {
+        const val = document.querySelector('.forum-reaction-search-input').value.toLowerCase();
+        let rows = reactionsData.filter(d => d[0].toLowerCase().includes(val) || d[1].toLowerCase().includes(val) || d[2].toLowerCase().includes(val));
+        
+        let sortIdx = 3; // Date
+        if (reactionSortValue === 'author') sortIdx = 2;
+        else if (reactionSortValue === 'kind') sortIdx = 0;
+
+        rows.sort((a,b) => {
+            let vA = a[sortIdx].toLowerCase(), vB = b[sortIdx].toLowerCase();
+            return reactionSortDirection === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+
+        reactionFilteredRows = rows;
+        reactionCurrentPage = 1;
+        renderReactionTable();
+    }
+
+    window.filterSortPublications = forumFilterSortPubs;
+    window.filterSortComments = forumFilterSortComments;
+    window.filterSortReactions = forumFilterSortReactions;
+
+    function renderPubTable() {
+        const tbody = document.getElementById('forum-pub-table-body');
+        tbody.innerHTML = '';
+        const start = (pubCurrentPage-1)*rowsPerPage;
+        const end = Math.min(start+rowsPerPage, pubFilteredRows.length);
+        
+        for(let i=start; i<end; i++) {
+            const row = document.createElement('tr');
+            const data = pubFilteredRows[i];
+            row.innerHTML = `
+                <td><strong>${data[0]}</strong></td>
+                <td><span class="badge-neon badge-neon-discussion">${data[1]}</span></td>
+                <td>${data[2]}</td>
+                <td>${data[3]}</td>
+                <td style="text-align: right;">
+                    <button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewPub(${i})">
+                        <i class="bx bx-show"></i> Details
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        }
+        renderPubPagination();
+    }
+
+    function renderCommentTable() {
+        const tbody = document.getElementById('forum-comment-table-body');
+        tbody.innerHTML = '';
+        const start = (commentCurrentPage-1)*rowsPerPage;
+        const end = Math.min(start+rowsPerPage, commentFilteredRows.length);
+        
+        for(let i=start; i<end; i++) {
+            const row = document.createElement('tr');
+            const data = commentFilteredRows[i];
+            row.innerHTML = `
+                <td>${data[0]}</td>
+                <td><strong>${data[1]}</strong></td>
+                <td>${data[2]}</td>
+                <td>${data[3]}</td>
+                <td style="text-align: right;">
+                    <button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewComment(${i})">
+                        <i class="bx bx-show"></i> Details
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        }
+        renderCommentPagination();
+    }
+
+    function renderReactionTable() {
+        const tbody = document.getElementById('forum-reaction-table-body');
+        tbody.innerHTML = '';
+        const start = (reactionCurrentPage-1)*rowsPerPage;
+        const end = Math.min(start+rowsPerPage, reactionFilteredRows.length);
+        
+        for(let i=start; i<end; i++) {
+            const row = document.createElement('tr');
+            const data = reactionFilteredRows[i];
+            row.innerHTML = `
+                <td><span class="badge-neon badge-neon-${data[0].toLowerCase() === 'report' ? 'announcement' : 'discussion'}">${data[0]}</span></td>
+                <td><strong>${data[1]}</strong></td>
+                <td>${data[2]}</td>
+                <td>${data[3]}</td>
+                <td style="text-align: right;">
+                    <button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewReaction(${i})">
+                        <i class="bx bx-show"></i> Details
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        }
+        renderReactionPagination();
+    }
+
+    function renderPubPagination() {
+        const total = Math.ceil(pubFilteredRows.length / rowsPerPage);
+        const container = document.getElementById('forum-pub-table-pages');
+        container.innerHTML = '';
+        for(let i=1; i<=total; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'glass-pagination-btn' + (i === pubCurrentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => { pubCurrentPage = i; renderPubTable(); };
+            container.appendChild(btn);
+        }
+    }
+
+    function renderCommentPagination() {
+        const total = Math.ceil(commentFilteredRows.length / rowsPerPage);
+        const container = document.getElementById('forum-comment-table-pages');
+        container.innerHTML = '';
+        for(let i=1; i<=total; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'glass-pagination-btn' + (i === commentCurrentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => { commentCurrentPage = i; renderCommentTable(); };
+            container.appendChild(btn);
+        }
+    }
+
+    function renderReactionPagination() {
+        const total = Math.ceil(reactionFilteredRows.length / rowsPerPage);
+        const container = document.getElementById('forum-reaction-table-pages');
+        container.innerHTML = '';
+        for(let i=1; i<=total; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'glass-pagination-btn' + (i === reactionCurrentPage ? ' active' : '');
+            btn.textContent = i;
+            btn.onclick = () => { reactionCurrentPage = i; renderReactionTable(); };
+            container.appendChild(btn);
+        }
+    }
+
+    // --- Modal View Handlers ---
+    window.viewPub = function(index) {
+        const data = pubFilteredRows[index];
+        document.getElementById('view-pub-topic').textContent = data[0];
+        document.getElementById('view-pub-category').textContent = data[1];
+        document.getElementById('view-pub-author').textContent = data[2];
+        document.getElementById('view-pub-date').textContent = data[3];
+        document.getElementById('view-pub-description').textContent = data[5];
+        
+        const imgRow = document.getElementById('view-pub-image-row');
+        if(data[6]) {
+            document.getElementById('view-pub-image').src = data[6];
+            imgRow.style.display = 'flex';
+        } else {
+            imgRow.style.display = 'none';
+        }
+
+        document.getElementById('view-pub-delete-token').value = data[7];
+        document.getElementById('view-pub-delete-form').action = deletePubUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+        
+        document.getElementById('view-pub-modify-btn').onclick = () => {
+            const form = document.getElementById('pub-edit-form');
+            form.action = editPubUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+            // Pre-fill form fields if possible
+            const titleInput = form.querySelector('[name*="titre_pub"]');
+            if(titleInput) titleInput.value = data[0];
+            const descInput = form.querySelector('[name*="description_pub"]');
+            if(descInput) descInput.value = data[5];
+            const catInput = form.querySelector('[name*="categorie_pub"]');
+            if(catInput) catInput.value = data[1];
+
+            openModal('pub-edit-modal');
+        };
+
+        // 1. Explicitly mark the modal as active before the switcher starts
+        const vModal = document.getElementById('pub-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('pub-view-modal');
+    };
+
+    window.viewComment = function(index) {
+        const data = commentFilteredRows[index];
+        document.getElementById('view-comment-text').textContent = data[5];
+        document.getElementById('view-comment-pub').textContent = data[1];
+        document.getElementById('view-comment-author').textContent = data[2];
+        document.getElementById('view-comment-date').textContent = data[3];
+
+        document.getElementById('view-comment-delete-token').value = data[7];
+        document.getElementById('view-comment-delete-form').action = deleteCommentUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+
+        document.getElementById('view-comment-modify-btn').onclick = () => {
+            const form = document.getElementById('comment-edit-form');
+            form.action = editCommentUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+            const descInput = form.querySelector('[name*="description_commentaire"]');
+            if(descInput) descInput.value = data[5];
+            const visInput = form.querySelector('[name*="visibility"]');
+            if(visInput) visInput.checked = data[6] === 'true';
+
+            openModal('comment-edit-modal');
+        };
+
+        // 1. Explicitly mark the modal as active before the switcher starts
+        const vModal = document.getElementById('comment-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('comment-view-modal');
+    };
+
+    window.viewReaction = function(index) {
+        const data = reactionFilteredRows[index];
+        document.getElementById('view-reaction-kind').textContent = data[0];
+        document.getElementById('view-reaction-author').textContent = data[2];
+        document.getElementById('view-reaction-target').textContent = data[1];
+        document.getElementById('view-reaction-date').textContent = data[3];
+        document.getElementById('view-reaction-reason').innerHTML = (data[5] ? `Emoji: ${data[5]}<br>` : '') + (data[6] ? `Reason: ${data[6]}` : '');
+
+        document.getElementById('view-reaction-delete-token').value = data[7];
+        document.getElementById('view-reaction-delete-form').action = deleteReactionUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+
+        document.getElementById('view-reaction-modify-btn').onclick = () => {
+            const form = document.getElementById('reaction-edit-form');
+            form.action = editReactionUrlTemplate.replace('ID_PLACEHOLDER', data[4]);
+            
+            const kindSelect = form.querySelector('[name*="kind"]');
+            if(kindSelect) kindSelect.value = data[0];
+            const emojiInput = form.querySelector('[name*="emoji"]');
+            if(emojiInput) emojiInput.value = data[5];
+            const reasonInput = form.querySelector('[name*="report_reason"]');
+            if(reasonInput) reasonInput.value = data[6];
+
+            openModal('reaction-edit-modal');
+        };
+
+        const vModal = document.getElementById('reaction-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('reaction-view-modal');
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Premium Switcher ---
+        const slider = document.getElementById('forum-switcher-slider');
+        const tabs = document.querySelectorAll('.premium-switcher-tab');
+        const pages = document.querySelectorAll('.forum-page-content');
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                slider.style.left = (index * (100 / tabs.length)) + '%';
+                slider.style.width = (100 / tabs.length) + '%';
+                
+                const pageNum = tab.dataset.page;
+                pages.forEach(p => p.style.display = p.dataset.page === pageNum ? 'block' : 'none');
+                
+                // Adjust height of switcher on page change
+                const activePage = document.querySelector(`.forum-page-content[data-page="${pageNum}"]`);
+                const activeSwitcher = activePage.querySelector('.glass-switcher');
+                if(activeSwitcher) {
+                    const currentFace = activeSwitcher.classList.contains('active-details') ? 'details' : 
+                                       (activeSwitcher.classList.contains('active-edit') ? 'edit' : 
+                                       (activeSwitcher.classList.contains('active-extra') ? 'extra' : 'main'));
+                    switchGlassFace(currentFace, activeSwitcher.id);
+                }
+            });
+        });
+        
+        // Initial slider position
+        slider.style.width = (100 / tabs.length) + '%';
+
+        // Initial table renders
+        renderPubTable();
+        renderCommentTable();
+        renderReactionTable();
+
+        updatePubSortDirIcon();
+        updateCommentSortDirIcon();
+        updateReactionSortDirIcon();
+        
+        // Initial height set
+        switchGlassFace('main', 'forumPubGlassSwitcher');
+        
+        // Sort Direction Toggles
+        document.getElementById('forum-pub-sort-dir-pill').addEventListener('click', () => {
+            pubSortDirection = pubSortDirection === 'asc' ? 'desc' : 'asc';
+            updatePubSortDirIcon();
+            forumFilterSortPubs();
+        });
+
+        document.getElementById('forum-comment-sort-dir-pill').addEventListener('click', () => {
+            commentSortDirection = commentSortDirection === 'asc' ? 'desc' : 'asc';
+            updateCommentSortDirIcon();
+            forumFilterSortComments();
+        });
+
+        document.getElementById('forum-reaction-sort-dir-pill').addEventListener('click', () => {
+            reactionSortDirection = reactionSortDirection === 'asc' ? 'desc' : 'asc';
+            updateReactionSortDirIcon();
+            forumFilterSortReactions();
+        });
+
+        // Add Pub button
+        document.getElementById('forum-btn-add-pub').addEventListener('click', () => openModal('pub-add-modal'));
+
+        // Search Pub
+        document.querySelector('.forum-pub-search-input').addEventListener('input', (e) => {
+            forumFilterSortPubs();
+        });
+
+        // Search Comment
+        document.querySelector('.forum-comment-search-input').addEventListener('input', (e) => {
+            forumFilterSortComments();
+        });
+
+        // Search Reaction
+        document.querySelector('.forum-reaction-search-input').addEventListener('input', (e) => {
+            forumFilterSortReactions();
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,2124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Users - Liquid Glass Admin{% endblock %}
+
+{% block stylesheets %}
+    <link href="{{ asset('frontend/css/glass_switcher.css') }}" rel="stylesheet">
+    <style>
+        /* Hide Scrollbar Global */
+        /* Hide Scrollbar Global */
+        html, body, .admin-shell, .layout-wrapper, .layout-page, .content-wrapper, .container-xxl {
+            scrollbar-width: none !important; /* Firefox */
+            -ms-overflow-style: none !important; /* IE 10+ */
+            overflow-x: hidden !important; /* Force no horizontal scroll */
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar,
+        .admin-shell::-webkit-scrollbar, .layout-wrapper::-webkit-scrollbar, 
+        .layout-page::-webkit-scrollbar, .content-wrapper::-webkit-scrollbar, 
+        .container-xxl::-webkit-scrollbar {
+            display: none !important; /* Chrome/Safari/Webkit */
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        /* Ensure box-sizing prevents padding overflow */
+        .users-edit-modal, .users-edit-modal * {
+            box-sizing: border-box !important;
+        }
+
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        .users-edit-modal {
+            display: none;
+            position: relative !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100%;
+            z-index: 10;
+            padding: 0 !important; /* REMOVED PADDING to flush with container */
+            align-items: flex-start; 
+            justify-content: flex-start; /* Align left/top */
+            background: transparent; 
+        }
+        .users-edit-modal::-webkit-scrollbar { display: none; /* Chrome/Safari/Webkit */ }
+        
+        .users-edit-modal.active {
+            display: flex;
+            animation: modalFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .users-edit-modal-card {
+            background: transparent !important; /* REMOVED BACKGROUND */
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important; 
+            box-shadow: none !important; 
+            width: 100% !important;
+            max-width: 100% !important; 
+            margin: 0 !important; 
+            
+            /* Vertical Constraints */
+            min-height: auto !important; /* Let it shrink if needed */
+            display: flex !important;
+            flex-direction: column !important;
+
+            border-radius: 0 !important; 
+            overflow: visible; 
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .users-edit-modal-header {
+            flex-shrink: 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1.5rem 2rem !important; /* REDUCED PADDING */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent; /* Remove gradient */
+        }
+        .users-edit-modal-header h3 {
+            font-size: 2rem !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.04em !important;
+            margin: 0 !important;
+            color: #fff !important;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .users-edit-modal-subtitle {
+            font-size: 1rem !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+            margin-top: 0.5rem !important;
+            font-weight: 500;
+        }
+        .users-edit-modal-close {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 50% !important;
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 1.6rem !important;
+            display: flex !important;
+            align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        .users-edit-modal-close:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: rotate(180deg) scale(1.1);
+            color: #fff !important;
+        }
+        .users-edit-modal-body {
+            padding: 2rem !important; /* REDUCED PADDING */
+            overflow-y: visible !important; /* Allow natural height */
+            flex-grow: 1; 
+            
+            /* Hide scrollbar completely */
+            scrollbar-width: none; 
+            -ms-overflow-style: none; 
+        }
+        .users-edit-modal-body::-webkit-scrollbar {
+            display: none; /* Chrome/Safari/Webkit */
+        }
+
+        /* Obsidian Form Styling */
+        .glass-form-group {
+            margin-bottom: 1.5rem; /* REDUCED MARGIN */
+        }
+        .glass-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.3) !important;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.3s ease;
+        }
+        .glass-form-group:focus-within .glass-label { color: rgba(255, 255, 255, 0.8) !important; transform: translateX(5px); }
+        .glass-input, .form-control.bg-dark {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 20px !important;
+            padding: 1.2rem 1.6rem !important;
+            color: #fff !important;
+            font-size: 1.1rem !important;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5) !important;
+        }
+        .glass-input:focus, .form-control.bg-dark:focus {
+            background: rgba(0, 0, 0, 0.7) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 40px rgba(0,0,0,0.4) !important;
+            outline: none !important;
+            transform: scale(1.01) translateY(-2px);
+        }
+
+        /* Obsidian View Details */
+        .glass-view-row {
+            display: flex;
+            align-items: flex-start; /* ALIGNED TO TOP FOR LONG TEXT */
+            padding: 1.8rem 2.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .glass-view-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(12px) scale(1.01);
+            box-shadow: -20px 0 40px rgba(0,0,0,0.3);
+        }
+        .glass-view-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.25) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            width: 180px;
+            flex-shrink: 0;
+        }
+        .glass-view-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            flex: 1;
+            word-break: break-all !important; /* PREVENTS OVERFLOW ON LONG STRINGS */
+            white-space: pre-wrap !important; /* PRESERVES LINE BREAKS */
+            line-height: 1.6;
+        }
+
+        /* Obsidian Buttons */
+        .users-btn-modify {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%) !important;
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            letter-spacing: 0.04em !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            cursor: pointer !important; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
+        }
+        .users-btn-modify:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.1) !important;
+        }
+        .users-btn-delete {
+            background: rgba(255, 59, 48, 0.05) !important;
+            color: #ff3b30 !important;
+            border: 1px solid rgba(255, 59, 48, 0.15) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            cursor: pointer !important;
+            transition: all 0.4s ease !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            backdrop-filter: blur(5px);
+        }
+        .users-btn-delete:hover {
+            background: rgba(255, 59, 48, 0.15) !important;
+            border-color: #ff3b30 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 59, 48, 0.2) !important;
+        }
+        .users-btn-cancel, .users-btn-discard {
+            background: rgba(255, 255, 255, 0.02) !important;
+            color: rgba(255, 255, 255, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        .users-btn-cancel:hover { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; }
+
+        /* Badge Styles Cleanup */
+        .badge-premium-admin { background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+        /* Profile Avatar Styles */
+        .profile-avatar-container {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .profile-avatar-container:hover {
+            transform: scale(1.1);
+            border-color: #00c6ff;
+            box-shadow: 0 0 15px rgba(0, 198, 255, 0.3);
+        }
+        .profile-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .profile-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'admin/_dashboard_header.html.twig' with { 'title': 'Users' } %}
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ label }}" style="margin: 1rem 1.5rem; padding: 0.75rem 1rem; border-radius: 8px; background: {{ label == 'success' ? 'rgba(0,230,118,0.15)' : 'rgba(255,59,48,0.15)' }}; color: {{ label == 'success' ? '#00e676' : '#ff3b30' }};">{{ message }}</div>
+    {% endfor %}
+{% endfor %}
+<div class="users-pagination-wrapper" style="margin-top: 2rem; display: flex; justify-content: center;">
+    <div class="premium-switcher-container">
+        <div class="premium-switcher-pill">
+            <div class="premium-switcher-slider" id="switcher-slider"></div>
+            <button class="premium-switcher-tab active" data-page="1">Users</button>
+            <button class="premium-switcher-tab" data-page="2">Profile</button>
+            <button class="premium-switcher-tab" data-page="3">Onboarding</button>
+            <button class="premium-switcher-tab" data-page="4">User Bans</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .premium-switcher-container {
+        padding: 4px;
+        background: rgba(10, 10, 10, 0.45);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 100px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        position: relative;
+        z-index: 10;
+        min-width: 520px;
+    }
+
+    .premium-switcher-pill {
+        display: flex;
+        position: relative;
+        width: 100%;
+        height: 44px; /* Fixed height for consistent centering */
+    }
+
+    .premium-switcher-slider {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        background: var(--accent-gradient, linear-gradient(90deg, #00c6ff 0%, #0072ff 100%));
+        border-radius: 100px;
+        box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4);
+        transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .premium-switcher-tab {
+        flex: 1;
+        position: relative;
+        z-index: 2;
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        outline: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 1rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .premium-switcher-tab.active {
+        color: #fff;
+        text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+
+    .premium-switcher-tab:hover:not(.active) {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 100px;
+    }
+
+    .users-page-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .users-page-content[data-page="4"] .glass-table-container {
+        min-height: 420px;
+        background: rgba(10, 10, 10, 0.72);
+    }
+
+    .user-bans-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .user-bans-stat-card,
+    .user-ban-card {
+        background: linear-gradient(135deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018));
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 18px;
+        box-shadow: 0 18px 45px rgba(0,0,0,0.32);
+        backdrop-filter: blur(18px);
+    }
+
+    .user-bans-stat-card {
+        padding: 1.25rem;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .user-bans-stat-card::after {
+        content: "";
+        position: absolute;
+        inset: auto -20% -55% -20%;
+        height: 90px;
+        background: radial-gradient(circle, rgba(255,108,108,0.24), transparent 70%);
+        pointer-events: none;
+    }
+
+    .user-bans-stat-label {
+        color: rgba(255,255,255,0.52);
+        font-size: 0.74rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .user-bans-stat-value {
+        color: #fff;
+        display: block;
+        font-size: 2rem;
+        font-weight: 900;
+        line-height: 1;
+        margin-top: 0.65rem;
+    }
+
+    .user-bans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+    }
+
+    .user-ban-card {
+        padding: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.95rem;
+    }
+
+    .user-ban-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .user-ban-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 900;
+        background: linear-gradient(135deg, rgba(255,107,107,0.75), rgba(255,195,113,0.72));
+        box-shadow: 0 10px 24px rgba(255,107,107,0.18);
+        flex: 0 0 auto;
+    }
+
+    .user-ban-name {
+        color: #fff;
+        font-weight: 850;
+        line-height: 1.15;
+    }
+
+    .user-ban-email {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.82rem;
+        margin-top: 0.2rem;
+        word-break: break-all;
+    }
+
+    .user-ban-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .user-ban-chip {
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 999px;
+        color: rgba(255,255,255,0.72);
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 0.35rem 0.65rem;
+        text-transform: uppercase;
+    }
+
+    .user-ban-chip.banned {
+        background: rgba(255,59,48,0.12);
+        border-color: rgba(255,59,48,0.34);
+        color: #ff7676;
+    }
+
+    .user-ban-chip.active {
+        background: rgba(0,230,118,0.1);
+        border-color: rgba(0,230,118,0.24);
+        color: #49e08a;
+    }
+
+    .user-ban-reason {
+        min-height: 56px;
+        border-radius: 14px;
+        padding: 0.85rem;
+        color: rgba(255,255,255,0.68);
+        background: rgba(0,0,0,0.22);
+        border: 1px solid rgba(255,255,255,0.055);
+        font-size: 0.86rem;
+        line-height: 1.5;
+    }
+
+    .user-ban-form {
+        display: none;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .user-ban-form.is-open { display: flex; }
+
+    .user-ban-textarea {
+        resize: vertical;
+        min-height: 86px;
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #fff;
+        outline: none;
+    }
+
+    .user-ban-textarea:focus {
+        border-color: rgba(255,107,107,0.65);
+        box-shadow: 0 0 0 4px rgba(255,107,107,0.12);
+    }
+
+    .user-ban-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+        .premium-switcher-container { min-width: 0; width: min(100%, 520px); }
+        .user-bans-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>
+<div id="users-content" class="users-content" style="margin-top: 1.5rem;">
+        {% include 'admin/Users/_user_bans_panel.html.twig' %}
+        <div class="users-page-content" data-page="1">
+            <div class="glass-table-container">
+                <div id="usersGlassSwitcher" class="glass-switcher style-slide">
+                    <div class="glass-switcher-face glass-switcher-face-main">
+                        <div class="glass-toolbar">
+                            <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Users</h3>
+                            <div style="flex: 1;"></div>
+                            <button type="button" class="glass-btn-save" id="users-btn-add-user" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                                <i class="bx bx-plus"></i> Add User
+                            </button>
+                        </div>
+
+                        <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                            <div class="glass-search-container">
+                                <i class="bx bx-search glass-search-icon"></i>
+                                <input type="text" class="glass-search-input users-search-input" placeholder="Search users...">
+                            </div>
+                            
+                            <div style="display: flex; gap: 0.5rem;">
+                                <div class="glass-pill glass-pill-active users-sort-option" data-value="name" onclick="selectSortPill(this)">Name</div>
+                                <div class="glass-pill users-sort-option" data-value="email" onclick="selectSortPill(this)">Email</div>
+                                <div class="glass-pill users-sort-option" data-value="role" onclick="selectSortPill(this)">Role</div>
+                                <button class="glass-pagination-btn" id="users-sort-dir-pill" style="width: 38px; height: 38px;">
+                                    <span id="users-sort-dir-icon-svg"></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-table-scroll">
+                            <table class="glass-table" id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <!-- Table rows rendered by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="glass-pagination-bar" id="users-pagination">
+                            <button class="glass-pagination-btn" id="users-table-prev"><i class="bx bx-chevron-left"></i></button>
+                            <div id="users-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                            <button class="glass-pagination-btn" id="users-table-next"><i class="bx bx-chevron-right"></i></button>
+                        </div>
+                    </div><!-- End .glass-switcher-face-main -->
+
+            <div class="glass-switcher-face glass-switcher-face-details" id="user-view-face">
+                <div id="user-view-modal" class="users-edit-modal">
+                    <div class="users-edit-modal-card">
+                        <div class="users-edit-modal-header">
+                            <div>
+                                <h3>User Details</h3>
+                                <p class="users-edit-modal-subtitle">View complete user information</p>
+                            </div>
+                            <button type="button" class="users-edit-modal-close" onclick="closeModal('user-view-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                        </div>
+                        <div class="users-edit-modal-body">
+                            <div class="glass-view-details">
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Name</div>
+                                    <div class="glass-view-value" id="view-user-name">-</div>
+                                </div>
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Email</div>
+                                    <div class="glass-view-value" id="view-user-email">-</div>
+                                </div>
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Status</div>
+                                    <div class="glass-view-value">
+                                        <span class="users-view-status-badge" id="view-user-status">-</span>
+                                    </div>
+                                </div>
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Role</div>
+                                    <div class="glass-view-value">
+                                        <span class="users-view-role-badge" id="view-user-role">-</span>
+                                    </div>
+                                </div>
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Created</div>
+                                    <div class="glass-view-value" id="view-user-created">-</div>
+                                </div>
+                                <div class="glass-view-row">
+                                    <div class="glass-view-label">Updated</div>
+                                    <div class="glass-view-value" id="view-user-updated">-</div>
+                                </div>
+                            </div>
+                            <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                <button type="button" class="users-btn-modify" id="view-user-modify-btn">
+                                    <i class="bx bx-edit"></i> Modify User
+                                </button>
+                                <form id="view-user-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('user_delete')|e('html_attr') }}">
+                                    <button type="submit" class="users-btn-delete" data-delete-title="Delete User">
+                                        <i class="bx bx-trash"></i> Delete User
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-switcher-face glass-switcher-face-edit" id="user-edit-face">
+                <div id="user-edit-modal" class="users-edit-modal">
+                    <div class="users-edit-modal-card">
+                        <div class="users-edit-modal-header">
+                            <div>
+                                <h3>Edit User</h3>
+                                <p class="users-edit-modal-subtitle">Current data is pre-filled. Edit and save.</p>
+                            </div>
+                            <button type="button" class="users-edit-modal-close" onclick="closeModal('user-edit-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                        </div>
+                        <div class="users-edit-modal-body">
+                            {% if editForm is defined %}
+                            {{ form_start(editForm, { 'attr': {
+                                'id': 'user-edit-form',
+                                'method': 'post',
+                                'action': '',
+                                'class': 'users-edit-form',
+                                'data-form-name': editForm.vars.name,
+                                'data-ajax': 'true',
+                                'data-id-first': editForm.first_name.vars.id,
+                                'data-id-last': editForm.last_name.vars.id,
+                                'data-id-email': editForm.email_user.vars.id,
+                                'data-id-role': editForm.role_user.vars.id,
+                                'data-id-verified': editForm.is_verified.vars.id
+                            } }) }}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(editForm.first_name, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '2' } }) }}
+                                    <div class="validation-container" data-field="first_name"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(editForm.last_name, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '2' } }) }}
+                                    <div class="validation-container" data-field="last_name"></div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {{ form_row(editForm.email_user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'type': 'email' } }) }}
+                                    <div class="validation-container" data-field="email_user"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form_row(editForm.role_user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                    <div class="validation-container" data-field="role_user"></div>
+                                </div>
+                            </div>
+                            
+                            {% if editForm.plainPassword is defined %}
+                            {# Add mode: plainPassword #}
+                            <hr class="my-5" style="border-color: rgba(255,255,255,0.08);">
+                            <h5 class="mb-4" style="color: #fff; font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem;">
+                                <i class="bx bx-shield-quarter" style="color: #00c6ff;"></i> Security Credentials
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="glass-form-group">
+                                        {{ form_label(editForm.plainPassword.first, null, { 'label_attr': { 'class': 'glass-label' } }) }}
+                                        {{ form_widget(editForm.plainPassword.first, { 'attr': { 'class': 'glass-input', 'placeholder': 'Enter strong password', 'minlength': '6' } }) }}
+                                        {{ form_errors(editForm.plainPassword.first) }}
+                                        <div class="validation-container" data-field="plainPassword"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="glass-form-group">
+                                        {{ form_label(editForm.plainPassword.second, null, { 'label_attr': { 'class': 'glass-label' } }) }}
+                                        {{ form_widget(editForm.plainPassword.second, { 'attr': { 'class': 'glass-input', 'placeholder': 'Repeat password', 'data-match': editForm.plainPassword.first.vars.id } }) }}
+                                        {{ form_errors(editForm.plainPassword.second) }}
+                                        <div class="validation-container" data-field="plainPassword"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% elseif editForm.currentPassword is defined and editForm.newPassword is defined %}
+                            {# Edit mode: currentPassword + newPassword #}
+                            <hr class="my-5" style="border-color: rgba(255,255,255,0.08);">
+                            <h5 class="mb-4" style="color: #fff; font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.75rem;">
+                                <i class="bx bx-shield-quarter" style="color: #00c6ff;"></i> Security Settings
+                            </h5>
+                            <div class="glass-form-group">
+                                {{ form_label(editForm.currentPassword, null, { 'label_attr': { 'class': 'glass-label' } }) }}
+                                {{ form_widget(editForm.currentPassword, { 'attr': { 'class': 'glass-input', 'placeholder': 'Current password required for changes' } }) }}
+                                {{ form_errors(editForm.currentPassword) }}
+                                <div class="validation-container" data-field="currentPassword"></div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="glass-form-group">
+                                        {{ form_label(editForm.newPassword.first, null, { 'label_attr': { 'class': 'glass-label' } }) }}
+                                        {{ form_widget(editForm.newPassword.first, { 'attr': { 'class': 'glass-input', 'placeholder': 'New password (min 6 chars)', 'minlength': '6' } }) }}
+                                        {{ form_errors(editForm.newPassword.first) }}
+                                        <div class="validation-container" data-field="newPassword"></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="glass-form-group">
+                                        {{ form_label(editForm.newPassword.second, null, { 'label_attr': { 'class': 'glass-label' } }) }}
+                                        {{ form_widget(editForm.newPassword.second, { 'attr': { 'class': 'glass-input', 'placeholder': 'Repeat new password', 'data-match': editForm.newPassword.first.vars.id } }) }}
+                                        {{ form_errors(editForm.newPassword.second) }}
+                                        <div class="validation-container" data-field="newPassword"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="mb-4 users-edit-modal-verified-wrap" style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                                {{ form_row(editForm.is_verified, { 'attr': { 'class': 'users-edit-verified-cb' }, 'label_attr': { 'class': 'users-edit-verified-label', 'style': 'margin: 0; cursor: pointer;' } }) }}
+                            </div>
+
+                            <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                <button type="button" class="users-btn-cancel" onclick="closeModal('user-edit-modal')">Discard Changes</button>
+                                <span class="users-edit-modal-actions-spacer"></span>
+                                <button type="submit" class="users-btn-modify">Update Account</button>
+                            </div>
+                            {{ form_end(editForm) }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-switcher-face glass-switcher-face-extra" id="user-add-face">
+                <div id="user-add-modal" class="users-edit-modal">
+                    <div class="users-edit-modal-card">
+                        <div class="users-edit-modal-header">
+                            <div>
+                                <h3>Add User</h3>
+                                <p class="users-edit-modal-subtitle">Create a new user. Same fields as sign up, plus role and verified.</p>
+                            </div>
+                            <button type="button" class="users-edit-modal-close" onclick="closeModal('user-add-modal')" aria-label="Close"><i class="bx bx-x"></i></button>
+                        </div>
+                        <div class="users-edit-modal-body">
+                            {% if addForm is defined %}
+                            {{ form_start(addForm, { 'attr': { 'id': 'user-add-form', 'method': 'post', 'action': path('admin_users_add'), 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh' } }) }}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(addForm.first_name, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '2' } }) }}
+                                    <div class="validation-container" data-field="first_name"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(addForm.last_name, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '2' } }) }}
+                                    <div class="validation-container" data-field="last_name"></div>
+                                </div>
+                            </div>
+
+                            {{ form_row(addForm.email_user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'type': 'email' } }) }}
+                            <div class="validation-container" data-field="email_user"></div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form_row(addForm.plainPassword.first, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                    <div class="validation-container" data-field="plainPassword"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(addForm.plainPassword.second, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                    <div class="validation-container" data-field="plainPassword"></div>
+                                </div>
+                            </div>
+
+                            {{ form_row(addForm.role_user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                            <div class="validation-container" data-field="role_user"></div>
+
+                            <div class="mb-4 users-edit-modal-verified-wrap" style="background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                                {{ form_row(addForm.is_verified, { 'attr': { 'class': 'users-edit-verified-cb' }, 'label_attr': { 'class': 'users-edit-verified-label', 'style': 'margin: 0; cursor: pointer;' } }) }}
+                            </div>
+
+                            <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                <button type="button" class="users-btn-cancel" onclick="closeModal('user-add-modal')">Discard</button>
+                                <span class="users-edit-modal-actions-spacer"></span>
+                                <button type="submit" class="users-btn-modify">Create Account</button>
+                            </div>
+                            {{ form_end(addForm) }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- End #usersGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div><!-- End .users-page-content -->
+
+            </style>
+
+
+            <script>
+                /**
+                 * Robust Glass Switcher Transition Handler
+                 * Manages 3D faces and dynamic height synchronization
+                 */
+                // User data for edit modal (id -> { firstName, lastName, email, role, isVerified })
+
+                // User data for edit modal (id -> { firstName, lastName, email, role, isVerified })
+                const usersData = {
+                {% for u in users|default([]) %}
+                "{{ u.idUser }}": { "firstName": "{{ u.firstName|e('js') }}", "lastName": "{{ u.lastName|e('js') }}", "email": "{{ u.emailUser|e('js') }}", "role": "{{ u.roleUser|e('js') }}", "isVerified": {{ u.isVerified ? 'true' : 'false' }} }{% if not loop.last %},{% endif %}
+                {% endfor %}
+                };
+                const editUserUrlTemplate = "{{ path('admin_users_edit', {id: 0}) }}".replace('0', '__ID__');
+                const deleteUserUrlTemplate = "{{ path('admin_users_delete', {id: 0}) }}".replace('0', '__ID__');
+                const deleteCsrfToken = "{{ csrf_token('user_delete')|e('js') }}";
+
+                // Profile data for edit modal (id_profile -> { avatar, theme, locale, timezone, description_profile })
+                const profilesData = {
+                {% for p in profiles|default([]) %}
+                "{{ p.idProfile }}": { 
+                    "avatar": {{ (p.avatar ?? '')|json_encode|raw }}, 
+                    "theme": {{ p.theme is not null ? p.theme : 'null' }}, 
+                    "locale": {{ (p.locale ?? '')|json_encode|raw }}, 
+                    "timezone": {{ p.timezone is not null ? p.timezone : 'null' }}, 
+                    "description_profile": {{ (p.descriptionProfile ?? '')|json_encode|raw }},
+                    "userName": "{{ p.user ? (p.user.firstName ~ ' ' ~ p.user.lastName)|e('js') : '—' }}",
+                    "userEmail": "{{ p.user ? p.user.emailUser|e('js') : '—' }}"
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+                };
+                const editProfileUrlTemplate = "{{ path('admin_profile_edit', {id: 0}) }}".replace('0', '__ID__');
+                
+                const onboardingData = {
+                {% for o in onboardings|default([]) %}
+                "{{ o.idOnboarding }}": { 
+                    "step": {{ o.step }}, 
+                    "completed": {{ o.completed ? 'true' : 'false' }}, 
+                    "selectedLocale": {{ (o.selectedLocale ?? '')|json_encode|raw }}, 
+                    "selectedTheme": {{ (o.selectedTheme ?? '')|json_encode|raw }}, 
+                    "suggestions": {{ (o.suggestions ?? '')|json_encode|raw }}, 
+                    "selectedPreferences": {{ o.selectedPreferences ? o.selectedPreferences|json_encode(constant('JSON_UNESCAPED_UNICODE'))|raw : '{}' }},
+                    "userName": "{{ o.user ? (o.user.firstName ~ ' ' ~ o.user.lastName)|e('js') : '—' }}",
+                    "userEmail": "{{ o.user ? o.user.emailUser|e('js') : '—' }}"
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+                };
+                const editOnboardingUrlTemplate = "{{ path('admin_onboarding_edit', {id: 0}) }}".replace('0', '__ID__');
+
+                // Table rows from database (Name, Email, Date, Status, Role, ID, Created, Updated)
+                const demoTableRows = [
+                {% for u in users|default([]) %}
+                [ "{{ (u.firstName ~ ' ' ~ u.lastName)|e('js') }}", "{{ u.emailUser|e('js') }}", "{{ u.createdAt|date('Y-m-d H:i') }}", "{{ u.isVerified ? 'Verified' : 'Pending' }}", "{{ u.roleUser|e('js') }}", "{{ u.idUser }}", "{{ u.createdAt|date('Y-m-d H:i') }}", "{{ u.updatedAt|date('Y-m-d H:i') }}" ]{% if not loop.last %},{% endif %}
+                {% endfor %}
+                ];
+                const usersRowsPerPage = 10;
+                let usersCurrentPage = 1;
+
+                // Sorting and Filtering State
+                let usersSortValue = 'name';
+                let usersSortDirection = 'asc';
+                let usersFilteredRows = [...demoTableRows];
+
+                // Elements
+                const usersSearchInput = document.querySelector('.users-search-input');
+                const usersSortDirBtn = document.getElementById('users-sort-dir-pill');
+                const usersSortDirIconSvg = document.getElementById('users-sort-dir-icon-svg');
+                const usersSortPill = document.getElementById('users-sort-pill-custom');
+                const usersSortDropdown = document.getElementById('users-sort-dropdown');
+                const usersSortSelected = document.getElementById('users-sort-selected');
+
+                function updateUsersSortDirIcon() {
+                    const iconEl = document.getElementById('users-sort-dir-icon-svg');
+                    if (!iconEl) return;
+                    iconEl.innerHTML = usersSortDirection === 'asc'
+                        ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>`
+                        : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+                }
+
+                window.selectSortPill = function(pill) {
+                    const val = pill.getAttribute('data-value');
+                    usersSortValue = val;
+                    
+                    document.querySelectorAll('.users-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+                    pill.classList.add('glass-pill-active');
+                    
+                    usersFilterAndSortRows();
+                };
+
+                function usersFilterAndSortRows() {
+                    let rows = [...demoTableRows];
+                    const search = usersSearchInput ? usersSearchInput.value.trim().toLowerCase() : '';
+                    
+                    if (search) {
+                        rows = rows.filter(row => row.some(cell => String(cell).toLowerCase().includes(search)));
+                    }
+
+                    // Sort indices: 0=Name, 1=Email, 2=Date, 3=Status, 4=Role
+                    let sortIdx = 0; // Default Name
+                    if (usersSortValue === 'name') sortIdx = 0;
+                    else if (usersSortValue === 'email') sortIdx = 1;
+                    else if (usersSortValue === 'role') sortIdx = 4; // Role
+                    else if (usersSortValue === 'status') sortIdx = 3;
+
+                    rows.sort((a, b) => {
+                        let valA = String(a[sortIdx]).toLowerCase();
+                        let valB = String(b[sortIdx]).toLowerCase();
+                        if (usersSortDirection === 'asc') return valA.localeCompare(valB);
+                        else return valB.localeCompare(valA);
+                    });
+
+                    usersFilteredRows = rows;
+                    usersCurrentPage = 1;
+                    updateUsersTablePagination();
+                }
+
+                function renderUsersTablePage(page) {
+                    const tbody = document.getElementById('users-table-body');
+                    if (!tbody) return;
+                    tbody.innerHTML = '';
+                    
+                    if (usersFilteredRows.length === 0) {
+                        const row = document.createElement('tr');
+                        row.innerHTML = '<td colspan="5" style="padding: 2rem; opacity: 0.7;">No users found.</td>';
+                        tbody.appendChild(row);
+                        return;
+                    }
+
+                    const start = (page-1)*usersRowsPerPage;
+                    const end = Math.min(start+usersRowsPerPage, usersFilteredRows.length);
+                    for (let r = start; r < end; r++) {
+                        const row = document.createElement('tr');
+                        
+                        // Column 1: Name
+                        const tdName = document.createElement('td');
+                        tdName.textContent = usersFilteredRows[r][0];
+                        row.appendChild(tdName);
+                        
+                        // Column 2: Email
+                        const tdEmail = document.createElement('td');
+                        tdEmail.textContent = usersFilteredRows[r][1];
+                        row.appendChild(tdEmail);
+                        
+                        // Column 3: Role
+                        const tdRole = document.createElement('td');
+                        tdRole.textContent = usersFilteredRows[r][4];
+                        row.appendChild(tdRole);
+                        
+                        // Column 4: Status
+                        const tdStatus = document.createElement('td');
+                        tdStatus.textContent = usersFilteredRows[r][3];
+                        row.appendChild(tdStatus);
+                        
+                        // Column 5: Actions - View Details pill
+                        const userId = usersFilteredRows[r][5];
+                        const tdActions = document.createElement('td');
+                        tdActions.style.textAlign = 'right';
+                        const viewBtn = document.createElement('button');
+                        viewBtn.className = 'glass-btn-save users-btn-view-details';
+                        viewBtn.title = 'View Details';
+                        viewBtn.type = 'button';
+                        viewBtn.dataset.userId = userId;
+                        viewBtn.style.padding = '0.4rem 1.2rem';
+                        viewBtn.style.fontSize = '0.85rem';
+                        viewBtn.innerHTML = '<i class="bx bx-show"></i> Details';
+                        tdActions.appendChild(viewBtn);
+                        row.appendChild(tdActions);
+                        
+                        tbody.appendChild(row);
+                    }
+                }
+
+                function renderUsersTablePagination() {
+                    const totalPages = Math.ceil(usersFilteredRows.length / usersRowsPerPage);
+                    const pagesDiv = document.getElementById('users-table-pages');
+                    if (!pagesDiv) return;
+                    pagesDiv.innerHTML = '';
+                    for (let i = 1; i <= totalPages; i++) {
+                        const btn = document.createElement('button');
+                        btn.className = 'glass-pagination-btn' + (i === usersCurrentPage ? ' active' : '');
+                        btn.textContent = i;
+                        btn.onclick = () => { usersCurrentPage = i; updateUsersTablePagination(); };
+                        pagesDiv.appendChild(btn);
+                    }
+                    if(document.getElementById('users-table-prev')) document.getElementById('users-table-prev').disabled = usersCurrentPage === 1;
+                    if(document.getElementById('users-table-next')) document.getElementById('users-table-next').disabled = usersCurrentPage === totalPages;
+                }
+
+                function updateUsersTablePagination() {
+                    renderUsersTablePage(usersCurrentPage);
+                    renderUsersTablePagination();
+                    
+                    // Sync height for Users page switcher
+                    const s = document.getElementById('usersGlassSwitcher');
+                    if (s && !s.classList.contains('active-details') && 
+                        !s.classList.contains('active-edit') && 
+                        !s.classList.contains('active-extra')) {
+                        switchGlassFace('main', 'usersGlassSwitcher');
+                    }
+                }
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Initialize Sort UI
+                    updateUsersSortDirIcon();
+                    usersFilterAndSortRows();
+
+                    // Search Input Listener
+                    if (usersSearchInput) {
+                        usersSearchInput.addEventListener('input', usersFilterAndSortRows);
+                    }
+
+                    // Sort Direction Toggle
+                    if (usersSortDirBtn) {
+                        usersSortDirBtn.addEventListener('click', function() {
+                            usersSortDirection = (usersSortDirection === 'asc') ? 'desc' : 'asc';
+                            updateUsersSortDirIcon();
+                            usersFilterAndSortRows();
+                        });
+                    }
+
+                    // Remove legacy dropdown listeners (handled by selectSortPill now)
+
+                    // Pagination Buttons (New IDs)
+                    if (document.getElementById('users-table-prev')) {
+                        document.getElementById('users-table-prev').onclick = function() {
+                            if (usersCurrentPage > 1) { usersCurrentPage--; updateUsersTablePagination(); }
+                        };
+                    }
+                    if (document.getElementById('users-table-next')) {
+                        document.getElementById('users-table-next').onclick = function() {
+                            const totalPages = Math.ceil(usersFilteredRows.length / usersRowsPerPage);
+                            if (usersCurrentPage < totalPages) { usersCurrentPage++; updateUsersTablePagination(); }
+                        };
+                    }
+
+
+                    // Edit modal: open/close and Modify click
+                    const modal = document.getElementById('user-edit-modal');
+                    const editFormEl = document.getElementById('user-edit-form');
+                    function openEditModal(userId) {
+                        const idKey = String(userId);
+                        const data = usersData[idKey] || usersData[userId];
+                        if (!data || !editFormEl) return;
+                        editFormEl.action = editUserUrlTemplate.replace('__ID__', idKey);
+                        const formName = editFormEl.getAttribute('data-form-name') || 'user_type';
+                        const setVal = (el, value) => { if (el) { el.value = value || ''; return true; } return false; };
+                        const setChecked = (el, checked) => { if (el) { el.checked = !!checked; return true; } return false; };
+                        function byId(attr) {
+                            const id = editFormEl.getAttribute(attr);
+                            return id ? document.getElementById(id) : null;
+                        }
+                        setVal(byId('data-id-first') || editFormEl.elements[formName + '[first_name]'], data.firstName);
+                        setVal(byId('data-id-last') || editFormEl.elements[formName + '[last_name]'], data.lastName);
+                        setVal(byId('data-id-email') || editFormEl.elements[formName + '[email_user]'], data.email);
+                        setVal(byId('data-id-role') || editFormEl.elements[formName + '[role_user]'], data.role || 'RESIDENT');
+                        setChecked(byId('data-id-verified') || editFormEl.elements[formName + '[is_verified]'], data.isVerified);
+                        openModal('user-edit-modal');
+                    }
+                    function closeEditModal() {
+                        closeModal('user-edit-modal');
+                    }
+                    if (document.getElementById('user-edit-modal-close')) document.getElementById('user-edit-modal-close').onclick = closeEditModal;
+                    if (document.getElementById('user-edit-modal-cancel')) document.getElementById('user-edit-modal-cancel').onclick = closeEditModal;
+                    if (modal && modal.querySelector('.users-edit-modal-backdrop')) modal.querySelector('.users-edit-modal-backdrop').onclick = closeEditModal;
+
+                    // View Details modal logic
+                    const viewModal = document.getElementById('user-view-modal');
+                    const viewModifyBtn = document.getElementById('view-user-modify-btn');
+                    const viewDeleteForm = document.getElementById('view-user-delete-form');
+                    let currentActiveUserId = null;
+
+                    function openViewModal(userId) {
+                        const idKey = String(userId);
+                        const userData = usersData[idKey];
+                        const rowData = demoTableRows.find(r => r[5] == idKey);
+                        
+                        if (!userData || !rowData) return;
+                        
+                        currentActiveUserId = idKey;
+
+                        // Populate basic info
+                        document.getElementById('view-user-name').textContent = userData.firstName + ' ' + userData.lastName;
+                        document.getElementById('view-user-email').textContent = userData.email;
+                        
+                        // Populate dates from demoTableRows or usersData if available
+                        document.getElementById('view-user-created').textContent = rowData[6] || '-';
+                        document.getElementById('view-user-updated').textContent = rowData[7] || '-';
+
+                        // Role badge
+                        const roleEl = document.getElementById('view-user-role');
+                        roleEl.textContent = userData.role || 'RESIDENT';
+
+                        // Status badge
+                        const statusEl = document.getElementById('view-user-status');
+                        const isVerified = userData.isVerified;
+                        statusEl.textContent = isVerified ? 'Verified' : 'Pending';
+                        statusEl.className = 'users-view-status-badge ' + (isVerified ? 'verified' : 'pending');
+
+                        // Set up Delete Form action
+                        viewDeleteForm.action = deleteUserUrlTemplate.replace('__ID__', idKey);
+                        viewDeleteForm.onsubmit = function() { return confirm('Are you sure you want to delete this user?'); };
+
+                        openModal('user-view-modal');
+                    }
+
+                    function closeViewModal() {
+                        closeModal('user-view-modal');
+                    }
+
+                    // Wire up View Details button click from table
+                    document.getElementById('users-content').addEventListener('click', function(e) {
+                        const btn = e.target.closest('.users-btn-view-details');
+                        if (btn && btn.dataset.userId) { 
+                            e.preventDefault(); 
+                            e.stopPropagation();
+                            
+                            // 1. Explicitly mark the modal as active before the switcher starts
+                            const vModal = document.getElementById('user-view-modal');
+                            if (vModal) {
+                                vModal.style.display = 'flex';
+                                void vModal.offsetWidth;
+                                vModal.classList.add('active');
+                            }
+                            
+                            openViewModal(btn.dataset.userId); 
+                        }
+                    });
+
+                    // Wire up Modify button in View Modal
+                    if (viewModifyBtn) {
+                        viewModifyBtn.onclick = function() {
+                            if (currentActiveUserId) {
+                                closeViewModal();
+                                openEditModal(currentActiveUserId);
+                            }
+                        };
+                    }
+
+                    if (document.getElementById('user-view-modal-close')) document.getElementById('user-view-modal-close').onclick = closeViewModal;
+                    if (viewModal && viewModal.querySelector('.users-edit-modal-backdrop')) viewModal.querySelector('.users-edit-modal-backdrop').onclick = closeViewModal;
+
+                    // Add User modal: open/close
+                    const addModal = document.getElementById('user-add-modal');
+                    const addBtn = document.getElementById('users-btn-add-user');
+                    if (addBtn) addBtn.addEventListener('click', function() { openModal('user-add-modal'); });
+                    if (document.getElementById('user-add-modal-close')) document.getElementById('user-add-modal-close').onclick = function() { closeModal('user-add-modal'); };
+                    if (document.getElementById('user-add-modal-cancel')) document.getElementById('user-add-modal-cancel').onclick = function() { closeModal('user-add-modal'); };
+                    if (addModal && addModal.querySelector('.users-edit-modal-backdrop')) addModal.querySelector('.users-edit-modal-backdrop').onclick = function() { closeModal('user-add-modal'); };
+
+                    // Profile View Modal logic
+                    const profileViewModal = document.getElementById('profile-view-modal');
+                    const viewProfileModifyBtn = document.getElementById('view-profile-modify-btn');
+                    let currentActiveProfileId = null;
+
+                    function openProfileViewModal(profileId, avatarUrl) {
+                        const idKey = String(profileId);
+                        const data = profilesData[idKey];
+                        if (!data) return;
+                        
+                        currentActiveProfileId = idKey;
+
+                        // Populate info
+                        document.getElementById('view-profile-user-name').textContent = data.userName;
+                        document.getElementById('view-profile-user-email').textContent = data.userEmail;
+                        document.getElementById('view-profile-theme').textContent = data.theme !== null ? data.theme : '—';
+                        document.getElementById('view-profile-locale').textContent = data.locale || '—';
+                        document.getElementById('view-profile-timezone').textContent = data.timezone !== null ? data.timezone : '—';
+                        document.getElementById('view-profile-description').textContent = data.description_profile || '—';
+
+                        // Avatar
+                        const imgEl = document.getElementById('view-profile-avatar-img');
+                        const placeholderEl = document.getElementById('view-profile-avatar-placeholder');
+                        
+                        if (avatarUrl) {
+                            // Use the pre-resolved URL passed from the button
+                            imgEl.src = avatarUrl;
+                            imgEl.style.display = 'block';
+                            placeholderEl.style.display = 'none';
+                        } else {
+                            imgEl.style.display = 'none';
+                            placeholderEl.style.display = 'flex';
+                        }
+
+                        openModal('profile-view-modal');
+                    }
+
+                    function closeProfileViewModal() {
+                        closeModal('profile-view-modal');
+                    }
+
+                    // Wire up View Details for Profile
+                    document.getElementById('users-content').addEventListener('click', function(e) {
+                        const btn = e.target.closest('.profile-view-btn');
+                        if (btn && btn.dataset.profileId) { 
+                            e.preventDefault(); 
+                            openProfileViewModal(btn.dataset.profileId, btn.dataset.avatarUrl); 
+                        }
+                    });
+
+                    // Wire up Modify inside Profile View
+                    if (viewProfileModifyBtn) {
+                        viewProfileModifyBtn.onclick = function() {
+                            if (currentActiveProfileId) {
+                                openProfileEditModal(currentActiveProfileId);
+                            }
+                        };
+                    }
+
+                    if (document.getElementById('profile-view-modal-close')) document.getElementById('profile-view-modal-close').onclick = closeProfileViewModal;
+                    if (profileViewModal && profileViewModal.querySelector('.users-edit-modal-backdrop')) profileViewModal.querySelector('.users-edit-modal-backdrop').onclick = closeProfileViewModal;
+
+                    // Profile edit modal (Page 2 - Profile table)
+                    const profileEditModal = document.getElementById('profile-edit-modal');
+                    const profileEditFormEl = document.getElementById('profile-edit-form');
+                    function openProfileEditModal(profileId) {
+                        const idKey = String(profileId);
+                        const data = profilesData[idKey];
+                        if (!data || !profileEditFormEl) return;
+                        profileEditFormEl.action = editProfileUrlTemplate.replace('__ID__', idKey);
+                        const formName = profileEditFormEl.getAttribute('data-form-name') || 'profile_type';
+                        const setVal = (el, value) => { if (el) { el.value = value != null ? String(value) : ''; return true; } return false; };
+                        setVal(profileEditFormEl.elements[formName + '[avatar]'], data.avatar);
+                        setVal(profileEditFormEl.elements[formName + '[description_profile]'], data.description_profile);
+                        setVal(profileEditFormEl.elements[formName + '[theme]'], data.theme);
+                        setVal(profileEditFormEl.elements[formName + '[locale]'], data.locale);
+                        setVal(profileEditFormEl.elements[formName + '[timezone]'], data.timezone);
+                        openModal('profile-edit-modal');
+                    }
+                    function closeProfileEditModal() {
+                        closeModal('profile-edit-modal');
+                    }
+                    if (document.getElementById('profile-edit-modal-close')) document.getElementById('profile-edit-modal-close').onclick = closeProfileEditModal;
+                    if (document.getElementById('profile-edit-modal-cancel')) document.getElementById('profile-edit-modal-cancel').onclick = closeProfileEditModal;
+                    if (profileEditModal && profileEditModal.querySelector('.users-edit-modal-backdrop')) profileEditModal.querySelector('.users-edit-modal-backdrop').onclick = closeProfileEditModal;
+
+                    // Onboarding edit modal (Page 3) - 7-step wizard, populate from onboardingData
+                    const onboardingEditModal = document.getElementById('onboarding-edit-modal');
+                    const onboardingEditFormEl = document.getElementById('onboarding-edit-form');
+                    const formName = onboardingEditFormEl ? (onboardingEditFormEl.getAttribute('data-form-name') || 'onboarding_type') : 'onboarding_type';
+                    const setVal = (el, value) => { if (el) { el.value = value != null ? String(value) : ''; return true; } return false; };
+                    const setChecked = (el, checked) => { if (el) { el.checked = !!checked; return true; } return false; };
+
+                    function adminObShowStep(step) {
+                        for (let s = 1; s <= 7; s++) {
+                            const el = document.getElementById('admin-ob-step-' + s);
+                            if (el) el.classList.toggle('ob-step-visible', s === step);
+                        }
+                        const dots = onboardingEditModal ? onboardingEditModal.querySelectorAll('.ob-dot') : [];
+                        dots.forEach((d, i) => { d.classList.remove('ob-active', 'ob-done'); if (i + 1 < step) d.classList.add('ob-done'); else if (i + 1 === step) d.classList.add('ob-active'); });
+                        const prevBtn = document.getElementById('admin-ob-prev');
+                        const nextBtn = document.getElementById('admin-ob-next');
+                        const submitBtn = document.getElementById('admin-ob-submit');
+                        if (prevBtn) prevBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
+                        if (nextBtn) nextBtn.style.display = step === 7 ? 'none' : 'inline-flex';
+                        if (submitBtn) submitBtn.style.display = step === 7 ? 'inline-flex' : 'none';
+
+                        // Sync height with new step content
+                        if (window.switchGlassFace) {
+                            window.switchGlassFace('edit', 'onboardingGlassSwitcher');
+                        }
+                    }
+                    function adminObSyncLocaleTheme() {
+                        if (!onboardingEditModal || !onboardingEditFormEl) return;
+                        const localeR = onboardingEditModal.querySelector('input[name="ob_locale_radio"]:checked');
+                        const themeR = onboardingEditModal.querySelector('input[name="ob_theme_radio"]:checked');
+                        const localeEl = onboardingEditFormEl.querySelector('[name*="[selectedLocale]"]');
+                        const themeEl = onboardingEditFormEl.querySelector('[name*="[selectedTheme]"]');
+                        if (localeR && localeEl) localeEl.value = localeR.value;
+                        if (themeR && themeEl) themeEl.value = themeR.value;
+                    }
+                    if (onboardingEditModal) {
+                        onboardingEditModal.querySelectorAll('input[name="ob_locale_radio"], input[name="ob_theme_radio"]').forEach(function(r) {
+                            r.addEventListener('change', adminObSyncLocaleTheme);
+                        });
+                        if (document.getElementById('admin-ob-prev')) document.getElementById('admin-ob-prev').onclick = function() { adminObCurrentStep > 1 && adminObShowStep(--adminObCurrentStep); };
+                        if (document.getElementById('admin-ob-next')) document.getElementById('admin-ob-next').onclick = function() { adminObCurrentStep < 7 && adminObShowStep(++adminObCurrentStep); };
+                    }
+                    let adminObCurrentStep = 1;
+
+                    function openOnboardingEditModal(onboardingId) {
+                        const idKey = String(onboardingId);
+                        const data = onboardingData[idKey];
+                        if (!data || !onboardingEditFormEl) return;
+                        onboardingEditFormEl.action = editOnboardingUrlTemplate.replace('__ID__', idKey);
+                        adminObCurrentStep = 1;
+                        adminObShowStep(1);
+
+                        setVal(onboardingEditFormEl.elements[formName + '[selectedLocale]'], data.selectedLocale || 'fr');
+                        setVal(onboardingEditFormEl.elements[formName + '[selectedTheme]'], data.selectedTheme || 'dark');
+                        const localeRadio = onboardingEditModal.querySelector('input[name="ob_locale_radio"][value="' + (data.selectedLocale || 'fr') + '"]');
+                        const themeRadio = onboardingEditModal.querySelector('input[name="ob_theme_radio"][value="' + (data.selectedTheme || 'dark') + '"]');
+                        if (localeRadio) localeRadio.checked = true;
+                        if (themeRadio) themeRadio.checked = true;
+
+                        onboardingEditModal.querySelectorAll('input[name^="prefs["]').forEach(function(r) { r.checked = false; });
+                        let prefs = data.selectedPreferences;
+                        if (typeof prefs === 'string') { try { prefs = prefs ? JSON.parse(prefs) : {}; } catch(e) { prefs = {}; } }
+                        if (prefs && typeof prefs === 'object') {
+                            Object.keys(prefs).forEach(function(key) {
+                                const r = onboardingEditModal.querySelector('input[name="prefs[' + key + ']"][value="' + (prefs[key] || '') + '"]');
+                                if (r) r.checked = true;
+                            });
+                        }
+
+                        setVal(onboardingEditFormEl.elements[formName + '[suggestions]'], data.suggestions);
+                        setVal(onboardingEditFormEl.elements[formName + '[step]'], data.step != null ? data.step : 1);
+                        setChecked(onboardingEditFormEl.elements[formName + '[completed]'], data.completed);
+
+                        openModal('onboarding-edit-modal');
+                    }
+                    function closeOnboardingEditModal() {
+                        closeModal('onboarding-edit-modal');
+                    }
+                    
+                    if (document.getElementById('onboarding-edit-modal-close')) document.getElementById('onboarding-edit-modal-close').onclick = closeOnboardingEditModal;
+                    if (document.getElementById('onboarding-edit-modal-cancel')) document.getElementById('onboarding-edit-modal-cancel').onclick = closeOnboardingEditModal;
+                    if (onboardingEditModal && onboardingEditModal.querySelector('.users-edit-modal-backdrop')) onboardingEditModal.querySelector('.users-edit-modal-backdrop').onclick = closeOnboardingEditModal;
+
+                    // Onboarding View Modal logic
+                    const obViewModal = document.getElementById('onboarding-view-modal');
+                    const viewObModifyBtn = document.getElementById('view-ob-modify-btn');
+                    let currentActiveObId = null;
+
+                    function openObViewModal(obId) {
+                        const idKey = String(obId);
+                        const data = onboardingData[idKey];
+                        
+                        if (!data) return;
+                        
+                        currentActiveObId = idKey;
+                        const setContent = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+                        
+                        setContent('view-ob-user-name', data.userName || '—');
+                        setContent('view-ob-user-email', data.userEmail || '—');
+                        setContent('view-ob-locale', data.selectedLocale || '—');
+                        setContent('view-ob-theme', data.selectedTheme || '—');
+                        setContent('view-ob-suggestions', data.suggestions || '—');
+
+                        const statusEl = document.getElementById('view-ob-status');
+                        if (statusEl) {
+                            statusEl.textContent = data.completed ? 'Completed' : 'Step ' + data.step + '/7';
+                            statusEl.className = 'users-view-status-badge ' + (data.completed ? 'verified' : 'pending');
+                        }
+                        
+                        // Format prefs
+                        let prefsText = '—';
+                        try {
+                            let prefs = data.selectedPreferences;
+                            if (typeof prefs === 'string') { try { prefs = JSON.parse(prefs); } catch(e) {} }
+                            if (prefs && typeof prefs === 'object' && Object.keys(prefs).length > 0) {
+                                prefsText = Object.entries(prefs).map(([k, v]) => `${k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}: ${v}`).join('\n');
+                            }
+                        } catch(e) { }
+                        setContent('view-ob-prefs', prefsText);
+
+                        openModal('onboarding-view-modal');
+                    }
+
+                    function closeObViewModal() {
+                        closeModal('onboarding-view-modal');
+                    }
+
+                    // Direct event listener on the table container for better delegation
+                    const onboardingTableBody = document.getElementById('onboarding-table-body');
+                    if (onboardingTableBody) {
+                        onboardingTableBody.addEventListener('click', function(e) {
+                            const btn = e.target.closest('.onboarding-view-btn');
+                            if (btn && btn.dataset.onboardingId) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                openObViewModal(btn.dataset.onboardingId);
+                            }
+                        });
+                    }
+
+                    if (viewObModifyBtn) {
+                        viewObModifyBtn.onclick = function() {
+                            if (currentActiveObId) {
+                                openOnboardingEditModal(currentActiveObId);
+                            }
+                        };
+                    }
+
+                    if (document.getElementById('onboarding-view-modal-close')) document.getElementById('onboarding-view-modal-close').onclick = closeObViewModal;
+                    if (obViewModal && obViewModal.querySelector('.users-edit-modal-backdrop')) obViewModal.querySelector('.users-edit-modal-backdrop').onclick = closeObViewModal;
+
+                    // AJAX Form Submission Handler
+                    function handleAjaxSubmit(form, onSuccess) {
+                        form.addEventListener('submit', function(e) {
+                            e.preventDefault();
+                            const submitBtn = form.querySelector('button[type="submit"]');
+                            const originalBtnHtml = submitBtn.innerHTML;
+                            submitBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Processing...';
+                            submitBtn.disabled = true;
+
+                            const formData = new FormData(form);
+                            fetch(form.action, {
+                                method: 'POST',
+                                body: formData,
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    if (typeof showCoolPopup === 'function') {
+                                        showCoolPopup('Success', data.message, 'success');
+                                    } else {
+                                        alert(data.message);
+                                    }
+                                    if (onSuccess) onSuccess(data);
+                                    else window.location.reload();
+                                } else {
+                                    let errorMsg = 'An error occurred.';
+                                    if (data.errors && Array.isArray(data.errors)) {
+                                        errorMsg = data.errors.join('<br>'); // Join with line breaks for premium popup
+                                    } else if (data.message) {
+                                        errorMsg = data.message;
+                                    }
+
+                                    if (typeof showCoolPopup === 'function') {
+                                        showCoolPopup('Please Correct the Errors', errorMsg, 'error');
+                                    } else {
+                                        alert(errorMsg.replace(/<br>/g, '\n'));
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                if (typeof showCoolPopup === 'function') {
+                                    showCoolPopup('Error', 'A network error occurred.', 'error');
+                                } else {
+                                    alert('A network error occurred.');
+                                }
+                            })
+                            .finally(() => {
+                                submitBtn.innerHTML = originalBtnHtml;
+                                submitBtn.disabled = false;
+                            });
+                        });
+                    }
+
+                    // Attach AJAX handlers
+                    if (document.getElementById('user-add-form')) handleAjaxSubmit(document.getElementById('user-add-form'));
+                    if (document.getElementById('user-edit-form')) handleAjaxSubmit(document.getElementById('user-edit-form'));
+                    if (document.getElementById('profile-edit-form')) handleAjaxSubmit(document.getElementById('profile-edit-form'));
+                    if (document.getElementById('onboarding-edit-form')) handleAjaxSubmit(document.getElementById('onboarding-edit-form'));
+
+                    // Handle Delete via AJAX
+                    if (viewDeleteForm) {
+                        viewDeleteForm.onsubmit = function(e) {
+                            e.preventDefault();
+                            if (!confirm('Are you sure you want to delete this user?')) return;
+
+                            const deleteBtn = viewDeleteForm.querySelector('button[type="submit"]');
+                            const originalBtnHtml = deleteBtn.innerHTML;
+                            deleteBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Deleting...';
+                            deleteBtn.disabled = true;
+
+                            fetch(viewDeleteForm.action, {
+                                method: 'POST',
+                                body: new FormData(viewDeleteForm),
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    if (typeof showCoolPopup === 'function') {
+                                        showCoolPopup('Deleted', data.message, 'success');
+                                    }
+                                    window.location.reload();
+                                } else {
+                                    alert(data.message || 'Delete failed.');
+                                }
+                            })
+                            .catch(error => alert('A network error occurred.'))
+                            .finally(() => {
+                                deleteBtn.innerHTML = originalBtnHtml;
+                                deleteBtn.disabled = false;
+                            });
+                        };
+                    }
+                });
+            </script>
+            <style>
+                /* Removed legacy/duplicate CSS block to allow Liquid Glass styles to apply correctly */
+            </style>
+        <div class="users-page-content" data-page="2" style="display:none;">
+            <div class="glass-table-container">
+                <div id="profileGlassSwitcher" class="glass-switcher style-flip">
+                    <div class="glass-switcher-face glass-switcher-face-main">
+                        <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                            <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Profile</h3>
+                        </div>
+                        <div class="glass-table-scroll">
+                            <table class="glass-table" id="profile-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Avatar</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="profile-table-body">
+                                    {% for p in profiles|default([]) %}
+                                     <tr>
+                                        <td>{{ p.user ? (p.user.firstName ~ ' ' ~ p.user.lastName) : '—' }}{% if p.user %} <small style="display: block; opacity: 0.7;">{{ p.user.emailUser }}</small>{% endif %}</td>
+                                        <td>
+                                            <div class="profile-avatar-container">
+                                                {% if p.avatar %}
+                                                    <img src="{{ media_url(p.avatar, 'profile_images') }}" alt="Avatar" class="profile-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                    <div class="profile-avatar-placeholder" style="display: none;"><i class="bx bx-user"></i></div>
+                                                {% else %}
+                                                    <div class="profile-avatar-placeholder"><i class="bx bx-user"></i></div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <button type="button" class="glass-btn-save profile-view-btn" 
+                                                    data-profile-id="{{ p.idProfile }}" 
+                                                    data-avatar-url="{{ p.avatar ? media_url(p.avatar, 'profile_images') : '' }}"
+                                                    style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" title="View profile details">
+                                                <i class="bx bx-show"></i> Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                </div><!-- End Face Main -->
+
+                <div class="glass-switcher-face glass-switcher-face-details">
+                    <!-- View Profile Details modal -->
+                    <div id="profile-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Profile Details</h3>
+                                    <p class="users-edit-modal-subtitle">Comprehensive profile information</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('profile-view-modal')" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="users-view-details">
+                                    <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;">
+                                        <div class="profile-avatar-container" style="width: 80px; height: 80px;">
+                                            <img id="view-profile-avatar-img" src="" alt="Avatar" class="profile-avatar-img" style="width: 80px; height: 80px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div id="view-profile-avatar-placeholder" class="profile-avatar-placeholder" style="width: 80px; height: 80px; font-size: 2.5rem;"><i class="bx bx-user"></i></div>
+                                        </div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">User</div>
+                                        <div class="users-view-value" id="view-profile-user-name">-</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Email</div>
+                                        <div class="users-view-value" id="view-profile-user-email">-</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Theme</div>
+                                        <div class="users-view-value" id="view-profile-theme">-</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Locale</div>
+                                        <div class="users-view-value" id="view-profile-locale">-</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Timezone</div>
+                                        <div class="users-view-value" id="view-profile-timezone">-</div>
+                                    </div>
+                                    <div class="users-view-row" style="flex-direction: column; align-items: flex-start;">
+                                        <div class="users-view-label" style="margin-bottom: 0.5rem;">Description</div>
+                                        <div class="users-view-value" id="view-profile-description" style="line-height: 1.5; color: rgba(255,255,255,0.7);">—</div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2rem;">
+                                    <button type="button" class="users-btn-modify" id="view-profile-modify-btn">
+                                        <i class="bx bx-edit"></i> Modify
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Face Details -->
+
+                <div class="glass-switcher-face glass-switcher-face-edit">
+                    <!-- Edit Profile modal -->
+                    <div id="profile-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Edit Profile</h3>
+                                    <p class="users-edit-modal-subtitle">Edit profile fields for this user.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('profile-edit-modal')" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if profileEditForm is defined %}
+                                {{ form_start(profileEditForm, { 'attr': {
+                                    'id': 'profile-edit-form',
+                                    'method': 'post',
+                                    'action': '',
+                                    'class': 'users-edit-form',
+                                    'data-ajax': 'true',
+                                    'data-form-name': profileEditForm.vars.name
+                                } }) }}
+                                {{ form_row(profileEditForm.avatarFile, { 'row_attr': { 'class': 'mb-3' } }) }}
+                                {{ form_row(profileEditForm.description_profile, { 'row_attr': { 'class': 'mb-3' } }) }}
+                                {{ form_row(profileEditForm.theme, { 'row_attr': { 'class': 'mb-3' } }) }}
+                                {{ form_row(profileEditForm.locale, { 'row_attr': { 'class': 'mb-3' } }) }}
+                                {{ form_row(profileEditForm.timezone, { 'row_attr': { 'class': 'mb-3' } }) }}
+                                <div class="users-edit-modal-actions">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('profile-edit-modal')">Cancel</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify">Save changes</button>
+                                </div>
+                                {{ form_end(profileEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Face Edit -->
+            </div><!-- End #profileGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div>
+
+    <div class="users-page-content" data-page="3" style="display:none;">
+        <div class="glass-table-container">
+            <div id="onboardingGlassSwitcher" class="glass-switcher style-flip">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Onboarding</h3>
+                    </div>
+                    <div class="glass-table-scroll">
+                            <table class="glass-table" id="onboarding-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Status</th>
+                                        <th>Locale / Theme</th>
+                                        <th>Started</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="onboarding-table-body">
+                                    {% for o in onboardings|default([]) %}
+                                    <tr>
+                                        <td>{{ o.user ? (o.user.firstName ~ ' ' ~ o.user.lastName) : '—' }}{% if o.user %} <small style="display: block; opacity: 0.7;">{{ o.user.emailUser }}</small>{% endif %}</td>
+                                        <td>
+                                            {% if o.completed %}
+                                                <span class="users-view-status-badge verified">Completed</span>
+                                            {% else %}
+                                                <span class="users-view-status-badge pending">Step {{ o.step }}/7</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; flex-direction: column; gap: 0.2rem; align-items: center;">
+                                                <span style="font-size: 0.85rem; opacity: 0.9;">{{ o.selectedLocale|upper }}</span>
+                                                <span style="font-size: 0.8rem; opacity: 0.7;">{{ o.selectedTheme|capitalize }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ o.startedAt ? o.startedAt|date('Y-m-d H:i') : '—' }}</td>
+                                        <td style="text-align: right;">
+                                            <button type="button" class="glass-btn-save onboarding-view-btn" 
+                                                    data-onboarding-id="{{ o.idOnboarding }}"
+                                                    style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" title="View onboarding details">
+                                                <i class="bx bx-show"></i> Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                </div><!-- End Face Main -->
+
+                <div class="glass-switcher-face glass-switcher-face-details">
+                    <!-- Onboarding View Modal -->
+                    <div id="onboarding-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Onboarding Details</h3>
+                                    <p class="users-edit-modal-subtitle">Comprehensive onboarding information</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('onboarding-view-modal')" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="users-view-details">
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">User</div>
+                                        <div class="users-view-value" id="view-ob-user-name">—</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Email</div>
+                                        <div class="users-view-value" id="view-ob-user-email">—</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Progress</div>
+                                        <div class="users-view-value"><span id="view-ob-status" class="users-view-status-badge pending">—</span></div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Locale</div>
+                                        <div class="users-view-value" id="view-ob-locale">—</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Theme</div>
+                                        <div class="users-view-value" id="view-ob-theme">—</div>
+                                    </div>
+                                    <div class="users-view-row">
+                                        <div class="users-view-label">Suggestions</div>
+                                        <div class="users-view-value" id="view-ob-suggestions">—</div>
+                                    </div>
+                                    <div class="users-view-row" style="flex-direction: column; align-items: flex-start;">
+                                        <div class="users-view-label" style="margin-bottom: 0.5rem;">Preferences</div>
+                                        <div class="users-view-value" id="view-ob-prefs" style="line-height: 1.5; color: rgba(255,255,255,0.7); white-space: pre-line;">—</div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2rem;">
+                                    <button type="button" class="users-btn-modify" id="view-ob-modify-btn">
+                                        <i class="bx bx-edit"></i> Modify
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End Face Details -->
+
+                <div class="glass-switcher-face glass-switcher-face-edit">
+                    <!-- Edit Onboarding modal -->
+                    <div id="onboarding-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card onboarding-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div>
+                                    <h3>Modify onboarding choices</h3>
+                                    <p class="users-edit-modal-subtitle">Update language, theme, preferences and suggestions.</p>
+                                </div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('onboarding-edit-modal')" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if onboardingEditForm is defined %}
+                                {{ form_start(onboardingEditForm, { 'attr': {
+                                    'id': 'onboarding-edit-form',
+                                    'method': 'post',
+                                    'action': path('admin_onboarding_edit', {id: 0}),
+                                    'class': 'users-edit-form',
+                                    'data-form-name': onboardingEditForm.vars.name
+                                } }) }}
+                                <div class="ob-progress ob-progress-admin" id="admin-ob-progress">{% for i in 1..7 %}<div class="ob-dot" data-step="{{ i }}"></div>{% endfor %}</div>
+
+                                <div id="admin-ob-step-1" class="ob-step ob-step-visible">
+                                    <div class="ob-section"><span class="ob-label">Language</span>
+                                        <div class="ob-options"><div class="ob-opt"><input type="radio" name="ob_locale_radio" id="admin_ob_locale_fr" value="fr"><label for="admin_ob_locale_fr">🇫🇷 Français</label></div><div class="ob-opt"><input type="radio" name="ob_locale_radio" id="admin_ob_locale_en" value="en"><label for="admin_ob_locale_en">🇺🇸 English</label></div><div class="ob-opt"><input type="radio" name="ob_locale_radio" id="admin_ob_locale_ar" value="ar"><label for="admin_ob_locale_ar">🇸🇦 العربية</label></div><div class="ob-opt"><input type="radio" name="ob_locale_radio" id="admin_ob_locale_fr_ar" value="fr_ar"><label for="admin_ob_locale_fr_ar">🇫🇷🇸🇦 Bilingue FR/AR</label></div></div>
+                                    </div>
+                                    <div class="ob-section"><span class="ob-label">Theme</span>
+                                        <div class="ob-options"><div class="ob-opt"><input type="radio" name="ob_theme_radio" id="admin_ob_theme_light" value="light"><label for="admin_ob_theme_light">☀️ Light</label></div><div class="ob-opt"><input type="radio" name="ob_theme_radio" id="admin_ob_theme_dark" value="dark"><label for="admin_ob_theme_dark">🌙 Dark</label></div></div>
+                                    </div>
+                                </div>
+                                <div id="admin-ob-step-2" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Notification channel</span><div class="ob-options">{% for val, label in {'EMAIL':'📧 Email','SMS':'📱 SMS','IN_APP':'🔔 In app','ALL':'📬 All','NONE':'🔕 None'} %}<div class="ob-opt"><input type="radio" name="prefs[notification_channel]" id="admin_ob_nc_{{ val }}" value="{{ val }}"><label for="admin_ob_nc_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Frequency</span><div class="ob-options">{% for val, label in {'INSTANT':'Instant','DAILY_DIGEST':'Daily','WEEKLY_DIGEST':'Weekly','MONTHLY':'Monthly','IMPORTANT_ONLY':'Important only'} %}<div class="ob-opt"><input type="radio" name="prefs[notification_frequency]" id="admin_ob_nf_{{ val }}" value="{{ val }}"><label for="admin_ob_nf_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                </div>
+                                <div id="admin-ob-step-3" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Property type</span><div class="ob-options">{% for val, label in {'APARTMENT':'Apartment','STUDIO':'Studio','DUPLEX':'Duplex'} %}<div class="ob-opt"><input type="radio" name="prefs[property_type]" id="admin_ob_pt_{{ val }}" value="{{ val }}"><label for="admin_ob_pt_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Occupancy</span><div class="ob-options">{% for val, label in {'OWNER_OCCUPIED':'Owner','OWNER_RENTING':'Landlord','TENANT':'Tenant','TEMPORARY':'Temporary'} %}<div class="ob-opt"><input type="radio" name="prefs[occupancy_status]" id="admin_ob_os_{{ val }}" value="{{ val }}"><label for="admin_ob_os_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Parking</span><div class="ob-options">{% for val, label in {'NONE':'None','OUTDOOR':'Outdoor','COVERED':'Covered','UNDERGROUND':'Underground','MULTIPLE':'Multiple'} %}<div class="ob-opt"><input type="radio" name="prefs[parking_type]" id="admin_ob_pk_{{ val }}" value="{{ val }}"><label for="admin_ob_pk_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                </div>
+                                <div id="admin-ob-step-4" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Meeting participation</span><div class="ob-options">{% for val, label in {'IN_PERSON':'In person','ONLINE':'Online','HYBRID':'Hybrid','PROXY_ONLY':'Proxy only'} %}<div class="ob-opt"><input type="radio" name="prefs[meeting_participation]" id="admin_ob_mp_{{ val }}" value="{{ val }}"><label for="admin_ob_mp_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Documents</span><div class="ob-options">{% for val, label in {'DIGITAL':'Digital','PAPER':'Paper','BOTH':'Both','ECO_FRIENDLY':'Eco-friendly'} %}<div class="ob-opt"><input type="radio" name="prefs[document_delivery]" id="admin_ob_dd_{{ val }}" value="{{ val }}"><label for="admin_ob_dd_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Contact preference</span><div class="ob-options">{% for val, label in {'EMAIL':'Email','PHONE':'Phone','WHATSAPP':'WhatsApp','IN_PERSON':'In person','NO_CONTACT':'Urgency only'} %}<div class="ob-opt"><input type="radio" name="prefs[contact_preference]" id="admin_ob_cp_{{ val }}" value="{{ val }}"><label for="admin_ob_cp_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                </div>
+                                <div id="admin-ob-step-5" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Maintenance</span><div class="ob-options">{% for val, label in {'URGENT_ONLY':'Urgent only','PREVENTIVE':'Preventive','SCHEDULED':'Scheduled','FLEXIBLE':'Flexible'} %}<div class="ob-opt"><input type="radio" name="prefs[maintenance_priority]" id="admin_ob_mt_{{ val }}" value="{{ val }}"><label for="admin_ob_mt_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Community engagement</span><div class="ob-options">{% for val, label in {'VERY_ACTIVE':'Very active','ACTIVE':'Active','MODERATE':'Moderate','OBSERVER':'Observer','MINIMAL':'Minimal'} %}<div class="ob-opt"><input type="radio" name="prefs[community_engagement]" id="admin_ob_ce_{{ val }}" value="{{ val }}"><label for="admin_ob_ce_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                </div>
+                                <div id="admin-ob-step-6" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Payment</span><div class="ob-options">{% for val, label in {' BANK_TRANSFER':'Transfer','CASH':'Cash','CHECK':'Check','ONLINE':'Online','AUTO_DEBIT':'Auto debit'} %}<div class="ob-opt"><input type="radio" name="prefs[payment_method_preference]" id="admin_ob_pm_{{ val }}" value="{{ val }}"><label for="admin_ob_pm_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Noise sensitivity</span><div class="ob-options">{% for val, label in {'HIGH':'High','MODERATE':'Moderate','LOW':'Low','NOT_CONCERNED':'Not concerned'} %}<div class="ob-opt"><input type="radio" name="prefs[noise_sensitivity]" id="admin_ob_ns_{{ val }}" value="{{ val }}"><label for="admin_ob_ns_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Pets</span><div class="ob-options">{% for val, label in {'NO_PETS':'None','CAT':'Cat','DOG':'Dog','MULTIPLE':'Multiple','OTHER':'Other'} %}<div class="ob-opt"><input type="radio" name="prefs[pets_status]" id="admin_ob_ps_{{ val }}" value="{{ val }}"><label for="admin_ob_ps_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                    <div class="ob-section"><span class="ob-label">Accessibility</span><div class="ob-options">{% for val, label in {'NONE':'None','ELEVATOR_REQUIRED':'Elevator','WHEELCHAIR':'Wheelchair','VISUAL_IMPAIRMENT':'Visual','OTHER':'Other'} %}<div class="ob-opt"><input type="radio" name="prefs[accessibility_needs]" id="admin_ob_an_{{ val }}" value="{{ val }}"><label for="admin_ob_an_{{ val }}">{{ label }}</label></div>{% endfor %}</div></div>
+                                </div>
+                                <div id="admin-ob-step-7" class="ob-step">
+                                    <div class="ob-section"><span class="ob-label">Suggestions (optional)</span>{{ form_widget(onboardingEditForm.suggestions, { 'attr': { 'class': 'ob-textarea' } }) }}</div>
+                                    <div class="ob-section"><span class="ob-label">Step</span>{{ form_widget(onboardingEditForm.step) }}</div>
+                                    <div class="ob-section"><span class="ob-label">Completed</span>{{ form_widget(onboardingEditForm.completed) }}</div>
+                                </div>
+
+                                <div class="ob-select-hidden" aria-hidden="true">{{ form_widget(onboardingEditForm.selectedLocale) }}{{ form_widget(onboardingEditForm.selectedTheme) }}</div>
+
+                                <div class="ob-actions">
+                                    <button type="button" class="ob-btn ob-btn-prev" id="admin-ob-prev" style="visibility:hidden;"><i class="bx bx-chevron-left"></i> Previous</button>
+                                    <div style="flex:1;"></div>
+                                    <button type="button" class="ob-btn ob-btn-next" id="admin-ob-next">Next <i class="bx bx-chevron-right"></i></button>
+                                    <button type="submit" class="ob-btn ob-btn-next" id="admin-ob-submit" style="display:none;">Save changes <i class="bx bx-check"></i></button>
+                                </div>
+                                {{ form_end(onboardingEditForm) }}
+                                {% endif %}
+                            </div>
+                            <div class="users-edit-modal-actions" style="border-top:none; margin-top:0; padding-bottom:2rem; justify-content:center;">
+                                <button type="button" class="users-btn-cancel" onclick="closeModal('onboarding-edit-modal')">Close Wizard</button>
+                            </div>
+                        </div>
+                    </div>
+            </div><!-- End #onboardingGlassSwitcher -->
+        </div><!-- End .glass-table-container -->
+    </div>
+
+    <div class="users-page-content-legacy" data-page="4" style="display:none !important;">
+        <div class="glass-table-container">
+            <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">User Bans</h3>
+                    <p style="margin: 0.35rem 0 0; color: rgba(255,255,255,0.55);">Moderate account access, reasons, and revocations.</p>
+                </div>
+            </div>
+
+            <div class="user-bans-stats">
+                <div class="user-bans-stat-card">
+                    <span class="user-bans-stat-label">Total bans</span>
+                    <span class="user-bans-stat-value">{{ userBanStats.totalBans|default(0) }}</span>
+                </div>
+                <div class="user-bans-stat-card">
+                    <span class="user-bans-stat-label">Recent 7 days</span>
+                    <span class="user-bans-stat-value">{{ userBanStats.recentBans|default(0) }}</span>
+                </div>
+                <div class="user-bans-stat-card">
+                    <span class="user-bans-stat-label">Active users</span>
+                    <span class="user-bans-stat-value">{{ userBanStats.activeUsers|default(0) }}</span>
+                </div>
+                <div class="user-bans-stat-card">
+                    <span class="user-bans-stat-label">Total users</span>
+                    <span class="user-bans-stat-value">{{ userBanStats.totalUsers|default(users|length) }}</span>
+                </div>
+            </div>
+
+            <div class="glass-toolbar" style="margin-bottom: 1.2rem;">
+                <div class="glass-search-container">
+                    <i class="bx bx-search glass-search-icon"></i>
+                    <input type="text" class="glass-search-input user-bans-search" placeholder="Search bans or users...">
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <div class="glass-pill glass-pill-active user-bans-filter" data-filter="all">All</div>
+                    <div class="glass-pill user-bans-filter" data-filter="banned">Banned</div>
+                    <div class="glass-pill user-bans-filter" data-filter="active">Active</div>
+                </div>
+            </div>
+
+            <div class="user-bans-grid" id="user-bans-grid">
+                {% for u in users|default([]) %}
+                    {% set fullName = (u.firstName ~ ' ' ~ u.lastName)|trim %}
+                    {% set isBanned = u.isDisabled %}
+                    <article class="user-ban-card" data-ban-card data-status="{{ isBanned ? 'banned' : 'active' }}" data-search="{{ (fullName ~ ' ' ~ u.emailUser ~ ' ' ~ u.roleUser ~ ' ' ~ (u.disabledReason|default('')))|lower|e('html_attr') }}">
+                        <div class="user-ban-card-header">
+                            <div class="user-ban-avatar">{{ fullName ? fullName|first|upper : 'U' }}</div>
+                            <div>
+                                <div class="user-ban-name">{{ fullName ?: 'Unnamed user' }}</div>
+                                <div class="user-ban-email">{{ u.emailUser }}</div>
+                            </div>
+                        </div>
+                        <div class="user-ban-meta">
+                            <span class="user-ban-chip">{{ u.roleUser }}</span>
+                            <span class="user-ban-chip {{ isBanned ? 'banned' : 'active' }}">{{ isBanned ? 'Banned' : 'Active' }}</span>
+                            {% if isBanned and u.disabledAt %}
+                                <span class="user-ban-chip">{{ u.disabledAt|date('Y-m-d H:i') }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="user-ban-reason">
+                            {% if isBanned %}
+                                {{ u.disabledReason ?: 'No reason recorded.' }}
+                            {% else %}
+                                This account can currently access Syndicati.
+                            {% endif %}
+                        </div>
+
+                        {% if isBanned %}
+                            <form class="user-ban-ajax-form" action="{{ path('admin_users_unban', {id: u.idUser}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('user_unban_' ~ u.idUser)|e('html_attr') }}">
+                                <div class="user-ban-actions">
+                                    <button type="submit" class="users-btn-modify" style="font-size: 0.85rem !important; padding: 0.7rem 1.35rem !important;"><i class="bx bx-lock-open"></i> Revoke Ban</button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <form class="user-ban-ajax-form user-ban-form" action="{{ path('admin_users_ban', {id: u.idUser}) }}" method="post">
+                                <input type="hidden" name="_token" value="{{ csrf_token('user_ban_' ~ u.idUser)|e('html_attr') }}">
+                                <textarea class="user-ban-textarea" name="reason" required maxlength="500" placeholder="Reason visible in admin records..."></textarea>
+                                <div class="user-ban-actions">
+                                    <button type="button" class="users-btn-cancel user-ban-cancel" style="font-size: 0.85rem !important; padding: 0.7rem 1.15rem !important;">Cancel</button>
+                                    <button type="submit" class="users-btn-delete" style="font-size: 0.85rem !important; padding: 0.7rem 1.35rem !important;"><i class="bx bx-lock"></i> Confirm Ban</button>
+                                </div>
+                            </form>
+                            <div class="user-ban-actions user-ban-start-actions">
+                                <button type="button" class="users-btn-delete user-ban-open" style="font-size: 0.85rem !important; padding: 0.7rem 1.35rem !important;"><i class="bx bx-shield-x"></i> Apply Ban</button>
+                            </div>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <div class="user-ban-card" style="grid-column: 1 / -1; color: rgba(255,255,255,0.65);">No users found.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        /**
+         * Page Switcher for Users/Profile/Onboarding
+         * Ensures visibility and triggers height synchronization
+         */
+        function showUsersPage(page) {
+            document.querySelectorAll('.users-page-content').forEach(div => {
+                const isMatch = div.dataset.page == page;
+                div.style.display = isMatch ? 'block' : 'none';
+                div.style.visibility = isMatch ? 'visible' : 'hidden';
+                div.style.opacity = isMatch ? '1' : '0';
+                div.style.pointerEvents = isMatch ? 'auto' : 'none';
+                
+                if (isMatch) {
+                    // Find the switcher in this page
+                    const switcher = div.querySelector('.glass-switcher');
+                    if (switcher && window.switchGlassFace) {
+                        // Force a sync to 'main' face to ensure height is calculated correctly for the new content
+                        setTimeout(() => {
+                            window.switchGlassFace('main', switcher.id);
+                        }, 50);
+                    }
+
+                    if (String(page) === '4') {
+                        setTimeout(filterBanCards, 0);
+                    }
+                }
+            });
+        }
+
+        const slider = document.getElementById('switcher-slider');
+        const tabs = document.querySelectorAll('.premium-switcher-tab');
+
+        function updateSlider(activeTab) {
+            slider.style.width = activeTab.offsetWidth + 'px';
+            slider.style.left = activeTab.offsetLeft + 'px';
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                updateSlider(this);
+                showUsersPage(this.dataset.page);
+            });
+        });
+
+        // Initialize positioning
+        const initialActive = document.querySelector('.premium-switcher-tab.active');
+        if (initialActive) {
+            // Delay slightly to allow layout to settle
+            setTimeout(() => updateSlider(initialActive), 50);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            const active = document.querySelector('.premium-switcher-tab.active');
+            if (active) updateSlider(active);
+        });
+
+        // Initial load sync
+        showUsersPage(1);
+
+        const banGrid = document.getElementById('user-bans-grid');
+        const banSearch = document.querySelector('.user-bans-search');
+        let banFilter = 'all';
+
+        function filterBanCards() {
+            if (!banGrid) return;
+            const query = (banSearch ? banSearch.value : '').trim().toLowerCase();
+            banGrid.querySelectorAll('[data-ban-card]').forEach(card => {
+                const matchesStatus = banFilter === 'all' || card.dataset.status === banFilter;
+                const matchesSearch = !query || (card.dataset.search || '').includes(query);
+                card.style.display = matchesStatus && matchesSearch ? '' : 'none';
+            });
+        }
+
+        document.querySelectorAll('.user-bans-filter').forEach(pill => {
+            pill.addEventListener('click', function() {
+                document.querySelectorAll('.user-bans-filter').forEach(item => item.classList.remove('glass-pill-active'));
+                this.classList.add('glass-pill-active');
+                banFilter = this.dataset.filter || 'all';
+                filterBanCards();
+            });
+        });
+
+        if (banSearch) {
+            banSearch.addEventListener('input', filterBanCards);
+        }
+
+        filterBanCards();
+
+        document.querySelectorAll('.user-ban-open').forEach(button => {
+            button.addEventListener('click', function() {
+                const card = this.closest('[data-ban-card]');
+                const form = card ? card.querySelector('.user-ban-form') : null;
+                const actions = card ? card.querySelector('.user-ban-start-actions') : null;
+                if (form) form.classList.add('is-open');
+                if (actions) actions.style.display = 'none';
+                const textarea = form ? form.querySelector('textarea') : null;
+                if (textarea) textarea.focus();
+            });
+        });
+
+        document.querySelectorAll('.user-ban-cancel').forEach(button => {
+            button.addEventListener('click', function() {
+                const card = this.closest('[data-ban-card]');
+                const form = card ? card.querySelector('.user-ban-form') : null;
+                const actions = card ? card.querySelector('.user-ban-start-actions') : null;
+                if (form) {
+                    form.classList.remove('is-open');
+                    form.reset();
+                }
+                if (actions) actions.style.display = '';
+            });
+        });
+
+        document.querySelectorAll('.user-ban-ajax-form').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Saving...';
+                }
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (typeof showCoolPopup === 'function') {
+                            showCoolPopup('Success', data.message || 'Moderation updated.', 'success');
+                        }
+                        window.setTimeout(() => window.location.reload(), 450);
+                    } else {
+                        const message = data.message || 'Could not update moderation state.';
+                        if (typeof showCoolPopup === 'function') {
+                            showCoolPopup('Error', message, 'error');
+                        } else {
+                            alert(message);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    if (typeof showCoolPopup === 'function') {
+                        showCoolPopup('Error', 'A network error occurred.', 'error');
+                    } else {
+                        alert('A network error occurred.');
+                    }
+                })
+                .finally(() => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalHtml;
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,1898 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Residences - Liquid Glass Admin{% endblock %}
+
+{% block stylesheets %}
+    <link href="{{ asset('frontend/css/glass_switcher.css') }}" rel="stylesheet">
+    <style>
+        /* Hide scrollbars for specific modal containers while allowing them globally */
+        .glass-switcher-face::-webkit-scrollbar,
+        .users-edit-modal::-webkit-scrollbar,
+        .users-edit-modal-body::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+        .glass-switcher-face,
+        .users-edit-modal,
+        .users-edit-modal-body {
+            scrollbar-width: none !important; /* Firefox */
+            -ms-overflow-style: none !important; /* IE 10+ */
+        }
+
+        /* Ensure box-sizing prevents padding overflow */
+        .users-edit-modal, .users-edit-modal * {
+            box-sizing: border-box !important;
+        }
+
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        /* Premium Modal Face-Lift - Obsidian Edition */
+        .users-edit-modal {
+            display: none;
+            position: relative !important;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100%;
+            z-index: 10;
+            padding: 0 !important; /* REMOVED PADDING */
+            align-items: flex-start; 
+            justify-content: flex-start; 
+            background: transparent; 
+        }
+        .users-edit-modal::-webkit-scrollbar { display: none; /* Chrome/Safari/Webkit */ }
+
+        .users-edit-modal.active {
+            display: flex;
+            animation: modalFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .users-edit-modal-card {
+            background: transparent !important; /* REMOVED BACKGROUND */
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important; 
+            box-shadow: none !important; 
+            width: 100% !important;
+            max-width: 100% !important; 
+            margin: 0 !important; 
+            
+            /* Vertical Constraints */
+            min-height: auto !important; 
+            display: flex !important;
+            flex-direction: column !important;
+
+            border-radius: 0 !important; 
+            overflow: visible; 
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .users-edit-modal-header {
+            flex-shrink: 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1.5rem 2rem !important; /* REDUCED PADDING */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent; 
+        }
+        .users-edit-modal-header h3 {
+            font-size: 2rem !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.04em !important;
+            margin: 0 !important;
+            color: #fff !important;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .users-edit-modal-subtitle {
+            font-size: 1rem !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+            margin-top: 0.5rem !important;
+            font-weight: 500;
+        }
+        .users-edit-modal-close {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 50% !important;
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 1.6rem !important;
+            display: flex !important;
+            align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        .users-edit-modal-close:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            transform: rotate(180deg) scale(1.1);
+            color: #fff !important;
+        }
+        .users-edit-modal-body {
+            padding: 2rem !important; /* REDUCED PADDING */
+            overflow-y: auto !important; 
+            max-height: 80vh; /* Prevent it from growing too long */
+            flex-grow: 1; 
+            
+            /* Hide scrollbar completely */
+            scrollbar-width: none; 
+            -ms-overflow-style: none; 
+        }
+        .users-edit-modal-body::-webkit-scrollbar {
+            display: none; /* Chrome/Safari/Webkit */
+        }
+
+        /* Obsidian Form Styling */
+        .glass-form-group {
+            margin-bottom: 1.5rem; /* REDUCED MARGIN */
+        }
+        .glass-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.3) !important;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            transition: all 0.3s ease;
+        }
+        .glass-form-group:focus-within .glass-label { color: rgba(255, 255, 255, 0.8) !important; transform: translateX(5px); }
+        .glass-input, .form-control.bg-dark {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 20px !important;
+            padding: 1.2rem 1.6rem !important;
+            color: #fff !important;
+            font-size: 1.1rem !important;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5) !important;
+        }
+        .glass-input:focus, .form-control.bg-dark:focus {
+            background: rgba(0, 0, 0, 0.7) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 40px rgba(0,0,0,0.4) !important;
+            outline: none !important;
+            transform: scale(1.01) translateY(-2px);
+        }
+
+        /* Obsidian View Details */
+        .glass-view-row {
+            display: flex;
+            align-items: flex-start; /* ALIGNED TO TOP FOR LONG TEXT */
+            padding: 1.8rem 2.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .glass-view-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(12px) scale(1.01);
+            box-shadow: -20px 0 40px rgba(0,0,0,0.3);
+        }
+        .glass-view-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.25) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            width: 180px;
+            flex-shrink: 0;
+        }
+        .glass-view-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            flex: 1;
+            word-break: break-all !important; /* PREVENTS OVERFLOW ON LONG STRINGS */
+            white-space: pre-wrap !important; /* PRESERVES LINE BREAKS */
+            line-height: 1.6;
+        }
+
+        /* Obsidian Buttons */
+        .users-btn-modify {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%) !important;
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            letter-spacing: 0.04em !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            cursor: pointer !important; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1) !important;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
+        }
+        .users-btn-modify:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.1) !important;
+        }
+        .users-btn-delete {
+            background: rgba(255, 59, 48, 0.05) !important;
+            color: #ff3b30 !important;
+            border: 1px solid rgba(255, 59, 48, 0.15) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 800 !important;
+            font-size: 1.1rem !important;
+            cursor: pointer !important;
+            transition: all 0.4s ease !important;
+            display: inline-flex !important; align-items: center !important; gap: 1rem !important;
+            backdrop-filter: blur(5px);
+        }
+        .users-btn-delete:hover {
+            background: rgba(255, 59, 48, 0.15) !important;
+            border-color: #ff3b30 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 59, 48, 0.2) !important;
+        }
+        .users-btn-cancel, .users-btn-discard {
+            background: rgba(255, 255, 255, 0.02) !important;
+            color: rgba(255, 255, 255, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            padding: 1rem 2.5rem !important;
+            border-radius: 100px !important;
+            font-weight: 700 !important;
+            font-size: 1rem !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        .users-btn-cancel:hover { background: rgba(255, 255, 255, 0.08) !important; color: #fff !important; }
+
+        /* Premium Switcher Styles (Unified) */
+        .premium-switcher-container {
+            padding: 4px; background: rgba(10, 10, 10, 0.45); backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 100px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4); position: relative; z-index: 10; min-width: 520px;
+        }
+        .premium-switcher-pill { display: flex; position: relative; width: 100%; height: 44px; }
+        .premium-switcher-slider {
+            position: absolute; top: 0; left: 0; height: 100%;
+            background: var(--accent-gradient, linear-gradient(90deg, #00c6ff 0%, #0072ff 100%));
+            border-radius: 100px; box-shadow: 0 4px 20px rgba(0, 114, 255, 0.4);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); z-index: 1; pointer-events: none;
+        }
+        .premium-switcher-tab {
+            flex: 1; position: relative; z-index: 2; background: transparent; border: none;
+            color: rgba(255, 255, 255, 0.55); font-weight: 700; font-size: 0.95rem;
+            letter-spacing: 0.03em; cursor: pointer; transition: all 0.3s ease;
+            white-space: nowrap; outline: none; display: flex; align-items: center; justify-content: center;
+            padding: 0 1rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .premium-switcher-tab.active { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+
+        /* AI Prediction Styles */
+        .ai-prediction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            background: rgba(0, 198, 255, 0.1);
+            border: 1px solid rgba(0, 198, 255, 0.2);
+            border-radius: 100px;
+            color: #00c6ff;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .ai-prediction-display {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #00c6ff;
+            text-shadow: 0 0 15px rgba(0, 198, 255, 0.3);
+        }
+        .prediction-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(0, 198, 255, 0.3);
+            border-top-color: #00c6ff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Maintenance IA Specifics */
+        .maintenance-ia-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        .maintenance-header-ia {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            color: #00c6ff;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.85rem;
+        }
+        .review-score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(255, 193, 7, 0.12);
+            border: 1px solid rgba(255, 193, 7, 0.25);
+            color: #ffd166;
+            font-weight: 900;
+        }
+        .review-star-picker {
+            display: grid;
+            grid-template-columns: repeat(11, minmax(34px, 1fr));
+            gap: 0.45rem;
+            padding: 0.75rem;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .review-star-option {
+            height: 38px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.055);
+            color: rgba(255,255,255,0.62);
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+        .review-star-option:hover,
+        .review-star-option.active {
+            transform: translateY(-1px);
+            color: #fff;
+            border-color: rgba(255, 193, 7, 0.72);
+            background: linear-gradient(135deg, rgba(255,107,107,0.95), rgba(255,211,106,0.85), rgba(255,143,214,0.8));
+            box-shadow: 0 10px 26px rgba(255,107,107,0.22);
+        }
+        .review-star-caption {
+            margin-top: 0.65rem;
+            color: rgba(255,255,255,0.62);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .review-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .review-summary-card {
+            padding: 1rem 1.2rem;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 16px 35px rgba(0,0,0,0.28);
+        }
+        .review-summary-label {
+            display: block;
+            color: rgba(255,255,255,0.46);
+            font-size: 0.74rem;
+            font-weight: 850;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .review-summary-value {
+            display: block;
+            color: #fff;
+            font-size: 1.7rem;
+            font-weight: 950;
+            margin-top: 0.35rem;
+        }
+        @media (max-width: 900px) {
+            .premium-switcher-container { min-width: 0; width: min(100%, 560px); }
+            .review-summary-strip { grid-template-columns: 1fr; }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+{% include 'admin/_dashboard_header.html.twig' with { 'title': 'Residences' } %}
+
+<div class="users-pagination-wrapper" style="margin-top: 2rem; display: flex; justify-content: center;">
+    <div class="premium-switcher-container">
+        <div class="premium-switcher-pill">
+            <div class="premium-switcher-slider" id="residence-switcher-slider"></div>
+            <button class="premium-switcher-tab active" data-page="1">Residences</button>
+            <button class="premium-switcher-tab" data-page="2">Appartements</button>
+            <button class="premium-switcher-tab" data-page="3">Maintenance</button>
+            <button class="premium-switcher-tab" data-page="4">Reviews</button>
+        </div>
+    </div>
+</div>
+
+<div id="residence-content" class="residence-content" style="margin-top: 1.5rem;">
+    <!-- Page 1: Residences -->
+    <div class="residence-page-content" data-page="1">
+        <div class="glass-table-container">
+            <div id="residenceGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Residences</h3>
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="glass-btn-save" id="res-btn-add" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                            <i class="bx bx-plus"></i> Add Residence
+                        </button>
+                    </div>
+
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input res-search-input" placeholder="Search residences...">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active res-sort-option" data-value="name" onclick="selectResSortPill(this)">Name</div>
+                            <div class="glass-pill res-sort-option" data-value="address" onclick="selectResSortPill(this)">Address</div>
+                            <button class="glass-pagination-btn" id="res-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="res-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="res-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Address</th>
+                                    <th>Type</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="res-table-body"><!-- Rendered by JS --></tbody>
+                        </table>
+                    </div>
+                    <div class="glass-pagination-bar" id="res-pagination">
+                        <button class="glass-pagination-btn" id="res-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="res-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="res-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="res-view-face">
+                    <div id="res-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Residence Details</h3><p class="users-edit-modal-subtitle">Full information overview</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('res-view-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row"><div class="glass-view-label">Name</div><div class="glass-view-value" id="view-res-name">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Address</div><div class="glass-view-value" id="view-res-address">-</div></div>
+                                    <div class="glass-view-row" id="view-res-image-row" style="display: none; flex-direction: column;">
+                                        <img id="view-res-image" src="" style="max-width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-res-modify-btn"><i class="bx bx-edit"></i> Modify Residence</button>
+                                    <form id="view-res-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                        <input type="hidden" name="_token" id="view-res-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete" data-delete-title="Delete Residence"><i class="bx bx-trash"></i> Delete Residence</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="res-edit-face">
+                    <div id="res-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Edit Residence</h3><p class="users-edit-modal-subtitle">Update residence properties</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('res-edit-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if residenceEditForm is defined %}
+                                {{ form_start(residenceEditForm, { 'attr': { 'id': 'res-edit-form', 'method': 'post', 'action': '', 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(residenceEditForm.nomR, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '3' } }) }}
+                                <div class="validation-container" data-field="nomR"></div>
+                                {{ form_row(residenceEditForm.adresse, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required' } }) }}
+                                <div class="validation-container" data-field="adresse"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceEditForm.nAppartements, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nAppartements"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceEditForm.nEtages, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nEtages"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceEditForm.nBlocs, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nBlocs"></div>
+                                    </div>
+                                </div>
+                                {{ form_row(residenceEditForm.imageR, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="imageR"></div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('res-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Residence</button>
+                                </div>
+                                {{ form_end(residenceEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-extra" id="res-add-face">
+                    <div id="res-add-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Add Residence</h3><p class="users-edit-modal-subtitle">Create a new entry</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('res-add-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if residenceAddForm is defined %}
+                                {{ form_start(residenceAddForm, { 'attr': { 'id': 'res-add-form', 'method': 'post', 'action': path('admin_residence_add'), 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(residenceAddForm.nomR, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'minlength': '3' } }) }}
+                                <div class="validation-container" data-field="nomR"></div>
+                                {{ form_row(residenceAddForm.adresse, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required' } }) }}
+                                <div class="validation-container" data-field="adresse"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceAddForm.nAppartements, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nAppartements"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceAddForm.nEtages, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nEtages"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(residenceAddForm.nBlocs, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="nBlocs"></div>
+                                    </div>
+                                </div>
+                                {{ form_row(residenceAddForm.imageR, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                <div class="validation-container" data-field="imageR"></div>
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('res-add-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-plus"></i> Create Residence</button>
+                                </div>
+                                {{ form_end(residenceAddForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Appartements -->
+    <div class="residence-page-content" data-page="2" style="display: none;">
+        <div class="glass-table-container">
+            <div id="appartementGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Appartements</h3>
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="glass-btn-save" id="app-btn-add" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                            <i class="bx bx-plus"></i> Add Appartement
+                        </button>
+                    </div>
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input app-search-input" placeholder="Search appartements...">
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active app-sort-option" data-value="number" onclick="selectAppSortPill(this)">Number</div>
+                            <div class="glass-pill app-sort-option" data-value="residence" onclick="selectAppSortPill(this)">Residence</div>
+                            <div class="glass-pill app-sort-option" data-value="status" onclick="selectAppSortPill(this)">Status</div>
+                            <button class="glass-pagination-btn" id="app-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="app-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="app-table">
+                            <thead>
+                                <tr>
+                                    <th>Number</th>
+                                    <th>Residence</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="app-table-body"><!-- Rendered by JS --></tbody>
+                        </table>
+                    </div>
+                    <div class="glass-pagination-bar" id="app-pagination">
+                        <button class="glass-pagination-btn" id="app-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="app-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="app-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="app-view-face">
+                    <div id="app-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Appartement Details</h3><p class="users-edit-modal-subtitle">Information overview</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('app-view-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row"><div class="glass-view-label">Number</div><div class="glass-view-value" id="view-app-num">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Residence</div><div class="glass-view-value" id="view-app-res">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Status</div><div class="glass-view-value" id="view-app-status">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Surface</div><div class="glass-view-value" id="view-app-superficie">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Rent</div><div class="glass-view-value" id="view-app-rent">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Sale Price</div><div class="glass-view-value" id="view-app-sale">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Built Date</div><div class="glass-view-value" id="view-app-date">-</div></div>
+                                    
+                                    <div class="glass-view-row" style="border: 1px solid rgba(0, 198, 255, 0.2); background: rgba(0, 198, 255, 0.03);">
+                                        <div class="glass-view-label" style="color: #00c6ff !important;">Price Prediction (IA)</div>
+                                        <div class="glass-view-value ai-prediction-display" id="view-app-prediction">-</div>
+                                    </div>
+
+                                    <div class="maintenance-ia-box">
+                                        <div class="maintenance-header-ia">
+                                            <i class="bx bx-brain"></i> Maintenance Prédictive (IA)
+                                        </div>
+                                        <div id="view-app-maintenance-ia" class="glass-view-value" style="font-size: 1rem; font-weight: 500; color: rgba(255,255,255,0.7);">
+                                            Aucune recommandation générée.
+                                        </div>
+                                        <div style="margin-top: 1.5rem; text-align: right;">
+                                            <button type="button" class="glass-btn-save" id="btn-generate-maintenance" style="padding: 0.5rem 1.2rem; font-size: 0.8rem; background: rgba(0, 198, 255, 0.1) !important; border-color: rgba(0, 198, 255, 0.3) !important; color: #00c6ff !important;">
+                                                <i class="bx bx-refresh"></i> Analyser avec l'IA
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-app-modify-btn"><i class="bx bx-edit"></i> Modify Appartement</button>
+                                    <form id="view-app-delete-form" method="post" style="display: inline-block; margin-left: 1rem;" data-ajax="true" data-refresh="softRefresh">
+                                        <input type="hidden" name="_token" id="view-app-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete" data-delete-title="Delete Appartement"><i class="bx bx-trash"></i> Delete Appartement</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="app-edit-face">
+                    <div id="app-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Edit Appartement</h3><p class="users-edit-modal-subtitle">Update details</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('app-edit-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if appartementEditForm is defined %}
+                                {{ form_start(appartementEditForm, { 'attr': { 'id': 'app-edit-form', 'method': 'post', 'action': '', 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(appartementEditForm.residence, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required' } }) }}
+                                <div class="validation-container" data-field="residence"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        {{ form_row(appartementEditForm.bloc, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="bloc"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(appartementEditForm.floor, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="floor"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form_row(appartementEditForm.number, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="number"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(appartementEditForm.typeA, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="typeA"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form_row(appartementEditForm.user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="user"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementEditForm.superficie, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'min': '1' } }) }}
+                                        <div class="validation-container" data-field="superficie"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementEditForm.prix_location, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="prix_location"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementEditForm.prix_vente, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="prix_vente"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementEditForm.date_construction, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="date_construction"></div>
+                                    </div>
+                                </div>
+
+                                <div class="glass-view-row" style="border: 1px solid rgba(0, 198, 255, 0.2); background: rgba(0, 198, 255, 0.03); margin-top: 1rem;">
+                                    <div class="glass-view-label" style="color: #00c6ff !important;">Price Prediction (IA)</div>
+                                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                                        <div class="glass-view-value ai-prediction-display" id="edit-app-prediction">-</div>
+                                        <div class="prediction-spinner" id="edit-prediction-spinner"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">{{ form_row(appartementEditForm.parking, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' } }) }}</div>
+                                    <div class="col-md-6">{{ form_row(appartementEditForm.disponible, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' } }) }}</div>
+                                </div>
+                                {{ form_row(appartementEditForm.imageA, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('app-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Appartement</button>
+                                </div>
+                                {{ form_end(appartementEditForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-extra" id="app-add-face">
+                    <div id="app-add-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Add Appartement</h3><p class="users-edit-modal-subtitle">Add to inventory</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('app-add-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                {% if appartementAddForm is defined %}
+                                {{ form_start(appartementAddForm, { 'attr': { 'id': 'app-add-form', 'method': 'post', 'action': path('app_appartement_new'), 'class': 'users-edit-form', 'data-ajax': 'true', 'data-refresh': 'softRefresh', 'enctype': 'multipart/form-data' } }) }}
+                                
+                                {{ form_row(appartementAddForm.residence, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'id': 'app-residence-select', 'required': 'required' } }) }}
+                                <div class="validation-container" data-field="residence"></div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="glass-form-group">
+                                            <label class="glass-label">Building Block</label>
+                                            <select class="glass-input" id="app-bloc-select">
+                                                <option value="">Select Bloc</option>
+                                            </select>
+                                            {{ form_widget(appartementAddForm.bloc, { 'attr': { 'style': 'display:none;', 'id': 'app-bloc-field' } }) }}
+                                            <div class="validation-container" data-field="bloc"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="glass-form-group">
+                                            <label class="glass-label">Floor Level</label>
+                                            <select class="glass-input" id="app-floor-select">
+                                                <option value="">Select Floor</option>
+                                            </select>
+                                            {{ form_widget(appartementAddForm.floor, { 'attr': { 'style': 'display:none;', 'id': 'app-floor-field' } }) }}
+                                            <div class="validation-container" data-field="floor"></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="glass-form-group">
+                                            <label class="glass-label">Apartment Number</label>
+                                            <select class="glass-input" id="app-number-select">
+                                                <option value="">Select Apartment</option>
+                                            </select>
+                                            {{ form_widget(appartementAddForm.number, { 'attr': { 'style': 'display:none;', 'id': 'app-number-field' } }) }}
+                                            <div class="validation-container" data-field="number"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form_row(appartementAddForm.typeA, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="typeA"></div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form_row(appartementAddForm.user, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="user"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementAddForm.superficie, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'required': 'required', 'min': '1' } }) }}
+                                        <div class="validation-container" data-field="superficie"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementAddForm.prix_location, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="prix_location"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementAddForm.prix_vente, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="prix_vente"></div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        {{ form_row(appartementAddForm.date_construction, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                        <div class="validation-container" data-field="date_construction"></div>
+                                    </div>
+                                </div>
+
+                                <div class="glass-view-row" style="border: 1px solid rgba(0, 198, 255, 0.2); background: rgba(0, 198, 255, 0.03); margin-top: 1rem;">
+                                    <div class="glass-view-label" style="color: #00c6ff !important;">Price Prediction (IA)</div>
+                                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                                        <div class="glass-view-value ai-prediction-display" id="add-app-prediction">-</div>
+                                        <div class="prediction-spinner" id="add-prediction-spinner"></div>
+                                    </div>
+                                </div>
+
+                                <div class="maintenance-ia-box" style="margin-top: 2rem;">
+                                    <div class="maintenance-header-ia">
+                                        <i class="bx bx-home-heart"></i> Apartment Conditions (for AI)
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            {{ form_row(appartementAddForm.maintenance.etat_app, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                            <div class="validation-container" data-field="maintenance.etat_app"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            {{ form_row(appartementAddForm.maintenance.etat_plomberie, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                            <div class="validation-container" data-field="maintenance.etat_plomberie"></div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            {{ form_row(appartementAddForm.maintenance.etat_electricite, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                            <div class="validation-container" data-field="maintenance.etat_electricite"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            {{ form_row(appartementAddForm.maintenance.etat_chauffage, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                            <div class="validation-container" data-field="maintenance.etat_chauffage"></div>
+                                        </div>
+                                    </div>
+                                    {{ form_row(appartementAddForm.maintenance.description_maint, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input', 'rows': 3, 'placeholder': 'Describe current state...' } }) }}
+                                    <div class="validation-container" data-field="maintenance.description_maint"></div>
+                                    <div style="display:none;">
+                                        {{ form_widget(appartementAddForm.maintenance.date_derniere_maintenance) }}
+                                        {{ form_widget(appartementAddForm.maintenance.appartement) }}
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">{{ form_row(appartementAddForm.parking, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' } }) }}</div>
+                                    <div class="col-md-6">{{ form_row(appartementAddForm.disponible, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' } }) }}</div>
+                                </div>
+                                {{ form_row(appartementAddForm.imageA, { 'row_attr': { 'class': 'glass-form-group' }, 'label_attr': { 'class': 'glass-label' }, 'attr': { 'class': 'glass-input' } }) }}
+                                
+                                <div class="users-edit-modal-actions" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 2rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('app-add-modal')"><i class="bx bx-x"></i> Discard</button>
+                                    <span class="users-edit-modal-actions-spacer"></span>
+                                    <button type="submit" class="users-btn-modify"><i class="bx bx-plus"></i> Create Appartement</button>
+                                </div>
+                                {{ form_end(appartementAddForm) }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 3: Maintenance -->
+    <div class="residence-page-content" data-page="3" style="display: none;">
+        <div class="glass-table-container">
+            <div id="maintenanceGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Maintenance</h3>
+                        <div style="flex: 1;"></div>
+                    </div>
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input maint-search-input" placeholder="Search maintenance...">
+                        </div>
+                        
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active maint-sort-option" data-value="date" onclick="selectMaintSortPill(this)">Date</div>
+                            <div class="glass-pill maint-sort-option" data-value="app" onclick="selectMaintSortPill(this)">Apartment</div>
+                            <div class="glass-pill maint-sort-option" data-value="etat" onclick="selectMaintSortPill(this)">Condition</div>
+                            <button class="glass-pagination-btn" id="maint-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="maint-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="maint-table">
+                            <thead>
+                                <tr>
+                                    <th>Apartment</th>
+                                    <th>Condition</th>
+                                    <th>Last Date</th>
+                                    <th>Description</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maint-table-body"><!-- Rendered by JS --></tbody>
+                        </table>
+                    </div>
+                    <div class="glass-pagination-bar" id="maint-pagination">
+                        <button class="glass-pagination-btn" id="maint-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="maint-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="maint-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="maint-view-face">
+                    <div id="maint-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Maintenance Details</h3><p class="users-edit-modal-subtitle">Full analysis & conditions</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('maint-view-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row"><div class="glass-view-label">Apartment</div><div class="glass-view-value" id="view-maint-app">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Global State</div><div class="glass-view-value" id="view-maint-etat">-</div></div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="glass-view-row"><div class="glass-view-label">Plumbing</div><div class="glass-view-value" id="view-maint-plomberie">-</div></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="glass-view-row"><div class="glass-view-label">Electricity</div><div class="glass-view-value" id="view-maint-elec">-</div></div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="glass-view-row"><div class="glass-view-label">Heating</div><div class="glass-view-value" id="view-maint-chauffage">-</div></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="glass-view-row"><div class="glass-view-label">Last Date</div><div class="glass-view-value" id="view-maint-date">-</div></div>
+                                        </div>
+                                    </div>
+                                    <div class="glass-view-row">
+                                        <div class="glass-view-label">Description</div>
+                                        <div class="glass-view-value" id="view-maint-desc">-</div>
+                                    </div>
+
+                                    <div class="maintenance-ia-box">
+                                        <div class="maintenance-header-ia">
+                                            <i class="bx bx-brain"></i> Recommendation IA
+                                        </div>
+                                        <div id="view-maint-ia" class="glass-view-value" style="font-size: 1rem; font-weight: 500; color: rgba(255,255,255,0.7); line-height: 1.6;">
+                                            Aucune recommandation générée.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-cancel" onclick="closeModal('maint-view-modal')"><i class="bx bx-arrow-back"></i> Back to List</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 4: Reviews -->
+    <div class="residence-page-content" data-page="4" style="display: none;">
+        <div class="glass-table-container">
+            <div id="reviewGlassSwitcher" class="glass-switcher style-slide">
+                <div class="glass-switcher-face glass-switcher-face-main">
+                    <div class="glass-toolbar">
+                        <h3 style="margin: 0; font-size: 1.5rem; font-weight: 800; color: #fff;">Reviews</h3>
+                        <div style="flex: 1;"></div>
+                        <button type="button" class="glass-btn-save" id="review-btn-add" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;">
+                            <i class="bx bx-plus"></i> Add Review
+                        </button>
+                    </div>
+
+                    <div class="review-summary-strip">
+                        <div class="review-summary-card">
+                            <span class="review-summary-label">Total Reviews</span>
+                            <span class="review-summary-value">{{ reviewStats.total|default(0) }}</span>
+                        </div>
+                        <div class="review-summary-card">
+                            <span class="review-summary-label">Average Score</span>
+                            <span class="review-summary-value">{{ reviewStats.average|default(0)|number_format(1) }}/10</span>
+                        </div>
+                        <div class="review-summary-card">
+                            <span class="review-summary-label">Rated Apartments</span>
+                            <span class="review-summary-value">{{ reviewStats.ratedApartments|default(0) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-toolbar" style="margin-bottom: 1.5rem;">
+                        <div class="glass-search-container">
+                            <i class="bx bx-search glass-search-icon"></i>
+                            <input type="text" class="glass-search-input review-search-input" placeholder="Search reviews...">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <div class="glass-pill glass-pill-active review-sort-option" data-value="score" onclick="selectReviewSortPill(this)">Score</div>
+                            <div class="glass-pill review-sort-option" data-value="residence" onclick="selectReviewSortPill(this)">Residence</div>
+                            <div class="glass-pill review-sort-option" data-value="user" onclick="selectReviewSortPill(this)">User</div>
+                            <button class="glass-pagination-btn" id="review-sort-dir-pill" style="width: 38px; height: 38px;">
+                                <span id="review-sort-dir-icon-svg"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="glass-table-scroll">
+                        <table class="glass-table" id="review-table">
+                            <thead>
+                                <tr>
+                                    <th>Residence</th>
+                                    <th>Apartment</th>
+                                    <th>User</th>
+                                    <th>Score</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="review-table-body"><!-- Rendered by JS --></tbody>
+                        </table>
+                    </div>
+                    <div class="glass-pagination-bar" id="review-pagination">
+                        <button class="glass-pagination-btn" id="review-table-prev"><i class="bx bx-chevron-left"></i></button>
+                        <div id="review-table-pages" style="display: flex; gap: 0.5rem;"></div>
+                        <button class="glass-pagination-btn" id="review-table-next"><i class="bx bx-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-details" id="review-view-face">
+                    <div id="review-view-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Review Details</h3><p class="users-edit-modal-subtitle">Resident rating information</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('review-view-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <div class="glass-view-details">
+                                    <div class="glass-view-row"><div class="glass-view-label">Residence</div><div class="glass-view-value" id="view-review-residence">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Apartment</div><div class="glass-view-value" id="view-review-apartment">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">User</div><div class="glass-view-value" id="view-review-user">-</div></div>
+                                    <div class="glass-view-row"><div class="glass-view-label">Score</div><div class="glass-view-value"><span class="review-score-pill" id="view-review-score">-</span></div></div>
+                                </div>
+                                <div class="users-view-modal-actions" style="margin-top: 2.5rem;">
+                                    <button type="button" class="users-btn-modify" id="view-review-modify-btn"><i class="bx bx-edit"></i> Modify Review</button>
+                                    <form id="view-review-delete-form" method="post" style="display: inline-block; margin-left: 1rem;">
+                                        <input type="hidden" name="_token" id="view-review-delete-token" value="">
+                                        <button type="submit" class="users-btn-delete" data-delete-title="Delete Review"><i class="bx bx-trash"></i> Delete Review</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-edit" id="review-edit-face">
+                    <div id="review-edit-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Edit Review</h3><p class="users-edit-modal-subtitle">Adjust the score for this review</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('review-edit-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <form id="review-edit-form" method="post" class="users-edit-form">
+                                    <input type="hidden" name="_token" id="review-edit-token" value="">
+                                    <div class="glass-form-group">
+                                        <label class="glass-label" for="review-edit-score">Score / 10</label>
+                                        <input id="review-edit-score" name="score" type="hidden" min="0" max="10" required>
+                                        <div class="review-star-picker" data-target="review-edit-score"></div>
+                                        <div class="review-star-caption" data-caption-for="review-edit-score">Choose a score from 0 to 10 stars.</div>
+                                    </div>
+                                    <div class="users-edit-modal-actions">
+                                        <button type="button" class="users-btn-cancel" onclick="closeModal('review-edit-modal')"><i class="bx bx-x"></i> Discard</button>
+                                        <span class="users-edit-modal-actions-spacer"></span>
+                                        <button type="submit" class="users-btn-modify"><i class="bx bx-check"></i> Update Review</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-switcher-face glass-switcher-face-extra" id="review-add-face">
+                    <div id="review-add-modal" class="users-edit-modal">
+                        <div class="users-edit-modal-card">
+                            <div class="users-edit-modal-header">
+                                <div><h3>Add Review</h3><p class="users-edit-modal-subtitle">Rate an apartment on behalf of a resident</p></div>
+                                <button type="button" class="users-edit-modal-close" onclick="closeModal('review-add-modal')">&times;</button>
+                            </div>
+                            <div class="users-edit-modal-body">
+                                <form id="review-add-form" action="{{ path('admin_residence_review_add') }}" method="post" class="users-edit-form">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('review_add')|e('html_attr') }}">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="glass-form-group">
+                                                <label class="glass-label" for="review-add-user">User</label>
+                                                <select class="glass-input" id="review-add-user" name="user_id" required>
+                                                    <option value="">Select User</option>
+                                                    {% for u in users|default([]) %}
+                                                        <option value="{{ u.idUser }}">{{ u.emailUser }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="glass-form-group">
+                                                <label class="glass-label" for="review-add-apartment">Apartment</label>
+                                                <select class="glass-input" id="review-add-apartment" name="appartement_id" required>
+                                                    <option value="">Select Apartment</option>
+                                                    {% for a in appartements|default([]) %}
+                                                        <option value="{{ a.idApp }}">{{ a.residence ? a.residence.nomR : 'Residence' }} - Apt {{ a.appartementInfo ? a.appartementInfo.number|default(a.idApp) : a.idApp }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="glass-form-group">
+                                        <label class="glass-label" for="review-add-score">Score / 10</label>
+                                        <input id="review-add-score" name="score" type="hidden" min="0" max="10" required>
+                                        <div class="review-star-picker" data-target="review-add-score"></div>
+                                        <div class="review-star-caption" data-caption-for="review-add-score">Choose a score from 0 to 10 stars.</div>
+                                    </div>
+                                    <div class="users-edit-modal-actions">
+                                        <button type="button" class="users-btn-cancel" onclick="closeModal('review-add-modal')"><i class="bx bx-x"></i> Discard</button>
+                                        <span class="users-edit-modal-actions-spacer"></span>
+                                        <button type="submit" class="users-btn-modify"><i class="bx bx-plus"></i> Create Review</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+    const residencesData = [{% for r in residences|default([]) %} [ "{{ r.nomR|e('js') }}", "{{ r.adresse|e('js') }}", "{{ r.imageR|e('js') }}", "{{ r.idResidence }}", "{{ r.nAppartements }}", "{{ r.nEtages }}", "{{ r.nBlocs }}", "{{ csrf_token('delete' ~ r.idResidence)|e('js') }}" ]{% if not loop.last %},{% endif %} {% endfor %}];
+    const appartementsData = [{% for a in appartements|default([]) %} [ 
+        "{{ a.appartementInfo ? a.appartementInfo.number|default('—')|e('js') : '—' }}", 
+        "{{ a.residence ? a.residence.nomR|e('js') : '—' }}", 
+        "{{ a.disponible ? 'Available' : 'Occupied' }}", 
+        "{{ a.idApp }}", 
+        "{{ a.residence ? a.residence.idResidence : '' }}", 
+        "{{ a.user ? a.user.idUser : '' }}", 
+        "{{ a.typeA|e('js') }}", 
+        "{{ a.parking ? 'true' : 'false' }}", 
+        "{{ a.appartementInfo ? a.appartementInfo.bloc|default('')|e('js') : '' }}", 
+        "{{ a.appartementInfo ? a.appartementInfo.floor|default('')|e('js') : '' }}", 
+        "{{ a.imageA|e('js') }}", 
+        "{{ a.superficie|default('—')|e('js') }}", 
+        "{{ a.prixLocation|default('—')|e('js') }}", 
+        "{{ a.prixVente|default('—')|e('js') }}", 
+        "{{ a.dateConstruction ? a.dateConstruction|date('Y-m-d') : '—' }}", 
+        "{{ csrf_token('delete' ~ a.idApp)|e('js') }}",
+        "{{ predictions[a.idApp] ?? '—' }}",
+        "{{ predictionsmaintenance[a.idApp]|default('Aucune recommandation générée.')|e('js') }}"
+    ]{% if not loop.last %},{% endif %} {% endfor %}];
+    
+    const maintenancesData = [{% for m in maintenances|default([]) %} [
+        "{{ m.idMaintenance }}",
+        "{{ m.appartement and m.appartement.appartementInfo ? m.appartement.appartementInfo.number|default('—')|e('js') : '—' }}",
+        "{{ m.etatApp|capitalize|e('js') }}",
+        "{{ m.dateDerniereMaintenance ? m.dateDerniereMaintenance|date('Y-m-d') : '—' }}",
+        "{{ m.descriptionMaint|e('js')|replace({"\n": ' ', "\r": ''}) }}",
+        "{{ m.etatPlomberie|capitalize|e('js') }}",
+        "{{ m.etatElectricite|capitalize|e('js') }}",
+        "{{ m.etatChauffage|capitalize|e('js') }}",
+        "{{ m.recommendationIa|default('Aucune recommandation générée.')|e('js')|replace({"\n": ' ', "\r": ''}) }}"
+    ]{% if not loop.last %},{% endif %} {% endfor %}];
+
+    const reviewsData = [{% for review in reviews|default([]) %} [
+        "{{ review.idReview }}",
+        "{{ review.appartement and review.appartement.residence ? review.appartement.residence.nomR|e('js') : '---' }}",
+        "{{ review.appartement and review.appartement.appartementInfo ? review.appartement.appartementInfo.number|default(review.appartement.idApp)|e('js') : (review.appartement ? review.appartement.idApp : '---') }}",
+        "{{ review.user ? ((review.user.firstName ~ ' ' ~ review.user.lastName)|trim|default(review.user.emailUser)|e('js')) : '---' }}",
+        "{{ review.user ? review.user.emailUser|e('js') : '---' }}",
+        "{{ review.score }}",
+        "{{ csrf_token('review_edit_' ~ review.idReview)|e('js') }}",
+        "{{ csrf_token('review_delete_' ~ review.idReview)|e('js') }}"
+    ]{% if not loop.last %},{% endif %} {% endfor %}];
+    
+    const editResUrlTemplate = "{{ path('admin_residence_edit', {id: 'ID_PLACEHOLDER'}) }}";
+    const deleteResUrlTemplate = "{{ path('admin_residence_delete', {id: 'ID_PLACEHOLDER'}) }}";
+    const editAppUrlTemplate = "{{ path('app_appartement_edit', {idApp: 'ID_PLACEHOLDER'}) }}";
+    const deleteAppUrlTemplate = "{{ path('app_appartement_delete', {idApp: 'ID_PLACEHOLDER'}) }}";
+    const editReviewUrlTemplate = "{{ path('admin_residence_review_edit', {id: 'ID_PLACEHOLDER'}) }}";
+    const deleteReviewUrlTemplate = "{{ path('admin_residence_review_delete', {id: 'ID_PLACEHOLDER'}) }}";
+
+    let resPage = 1, appPage = 1, maintPage = 1, reviewPage = 1, resRows = [...residencesData], appRows = [...appartementsData], maintRows = [...maintenancesData], reviewRows = [...reviewsData], rowsPP = 10;
+    let resSortValue = 'name', resSortDir = 'asc';
+    let appSortValue = 'number', appSortDir = 'asc';
+    let maintSortValue = 'date', maintSortDir = 'desc';
+    let reviewSortValue = 'score', reviewSortDir = 'desc';
+
+    function updateResSortIcon() {
+        const el = document.getElementById('res-sort-dir-icon-svg'); if(!el) return;
+        el.innerHTML = resSortDir === 'asc' ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>` : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+    function updateAppSortIcon() {
+        const el = document.getElementById('app-sort-dir-icon-svg'); if(!el) return;
+        el.innerHTML = appSortDir === 'asc' ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>` : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+    function updateMaintSortIcon() {
+        const el = document.getElementById('maint-sort-dir-icon-svg'); if(!el) return;
+        el.innerHTML = maintSortDir === 'asc' ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>` : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+    function updateReviewSortIcon() {
+        const el = document.getElementById('review-sort-dir-icon-svg'); if(!el) return;
+        el.innerHTML = reviewSortDir === 'asc' ? `<i class="bx bx-sort-up" style="color: #00c6ff; font-size: 1.2rem;"></i>` : `<i class="bx bx-sort-down" style="color: #00c6ff; font-size: 1.2rem;"></i>`;
+    }
+
+    window.selectResSortPill = function(pill) {
+        resSortValue = pill.dataset.value;
+        document.querySelectorAll('.res-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        filterSortResidences();
+    };
+
+    window.selectAppSortPill = function(pill) {
+        appSortValue = pill.dataset.value;
+        document.querySelectorAll('.app-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        filterSortAppartements();
+    };
+
+    window.selectMaintSortPill = function(pill) {
+        maintSortValue = pill.dataset.value;
+        document.querySelectorAll('.maint-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        filterSortMaintenances();
+    };
+
+    window.selectReviewSortPill = function(pill) {
+        reviewSortValue = pill.dataset.value;
+        document.querySelectorAll('.review-sort-option').forEach(p => p.classList.remove('glass-pill-active'));
+        pill.classList.add('glass-pill-active');
+        filterSortReviews();
+    };
+
+    function filterSortResidences() {
+        const val = document.querySelector('.res-search-input').value.toLowerCase();
+        let rows = residencesData.filter(d => d[0].toLowerCase().includes(val) || d[1].toLowerCase().includes(val));
+        
+        let idx = 0; // Name
+        if(resSortValue === 'address') idx = 1;
+
+        rows.sort((a,b) => {
+            let vA = a[idx].toLowerCase(), vB = b[idx].toLowerCase();
+            return resSortDir === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+        resRows = rows; resPage = 1; renderResTable();
+    }
+
+    function filterSortAppartements() {
+        const val = document.querySelector('.app-search-input').value.toLowerCase();
+        let rows = appartementsData.filter(d => d[0].toLowerCase().includes(val) || d[1].toLowerCase().includes(val) || d[2].toLowerCase().includes(val));
+        
+        let idx = 0; // Number
+        if(appSortValue === 'residence') idx = 1;
+        else if(appSortValue === 'status') idx = 2;
+
+        rows.sort((a,b) => {
+            let vA = a[idx].toLowerCase(), vB = b[idx].toLowerCase();
+            return appSortDir === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+        appRows = rows; appPage = 1; renderAppTable();
+    }
+
+    function filterSortMaintenances() {
+        const val = document.querySelector('.maint-search-input').value.toLowerCase();
+        let rows = maintenancesData.filter(d => 
+            d[1].toLowerCase().includes(val) || 
+            d[2].toLowerCase().includes(val) || 
+            d[4].toLowerCase().includes(val)
+        );
+        
+        let idx = 3; // Date
+        if(maintSortValue === 'app') idx = 1;
+        else if(maintSortValue === 'etat') idx = 2;
+
+        rows.sort((a,b) => {
+            let vA = a[idx].toLowerCase(), vB = b[idx].toLowerCase();
+            if (idx === 3) { // Date sort
+                return maintSortDir === 'asc' ? new Date(vA) - new Date(vB) : new Date(vB) - new Date(vA);
+            }
+            return maintSortDir === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+        maintRows = rows; maintPage = 1; renderMaintenanceTable();
+    }
+
+    function filterSortReviews() {
+        const input = document.querySelector('.review-search-input');
+        const val = input ? input.value.toLowerCase() : '';
+        let rows = reviewsData.filter(d =>
+            d[1].toLowerCase().includes(val) ||
+            String(d[2]).toLowerCase().includes(val) ||
+            d[3].toLowerCase().includes(val) ||
+            d[4].toLowerCase().includes(val)
+        );
+
+        let idx = 5;
+        if (reviewSortValue === 'residence') idx = 1;
+        else if (reviewSortValue === 'user') idx = 3;
+
+        rows.sort((a, b) => {
+            if (idx === 5) {
+                return reviewSortDir === 'asc' ? Number(a[5]) - Number(b[5]) : Number(b[5]) - Number(a[5]);
+            }
+            const vA = String(a[idx]).toLowerCase(), vB = String(b[idx]).toLowerCase();
+            return reviewSortDir === 'asc' ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        });
+        reviewRows = rows; reviewPage = 1; renderReviewTable();
+    }
+
+    function renderResTable() {
+        const tb = document.getElementById('res-table-body'); tb.innerHTML = '';
+        const start = (resPage-1)*rowsPP, end = Math.min(start+rowsPP, resRows.length);
+        for(let i=start; i<end; i++) {
+            const d = resRows[i]; const r = document.createElement('tr');
+            r.innerHTML = `<td><strong>${d[0]}</strong></td><td>${d[1]}</td><td><span class="glass-pill">Residence</span></td><td style="text-align: right;"><button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewRes(${i})"><i class="bx bx-show"></i> Details</button></td>`;
+            tb.appendChild(r);
+        }
+        const total = Math.ceil(resRows.length / rowsPP), cont = document.getElementById('res-table-pages'); cont.innerHTML = '';
+        for(let i=1; i<=total; i++) { const b = document.createElement('button'); b.className = 'glass-pagination-btn' + (i === resPage ? ' active' : ''); b.textContent = i; b.onclick = () => { resPage = i; renderResTable(); }; cont.appendChild(b); }
+    }
+    function renderAppTable() {
+        const tb = document.getElementById('app-table-body'); tb.innerHTML = '';
+        const start = (appPage-1)*rowsPP, end = Math.min(start+rowsPP, appRows.length);
+        for(let i=start; i<end; i++) {
+            const d = appRows[i]; const r = document.createElement('tr');
+            r.innerHTML = `<td><strong>${d[0]}</strong></td><td>${d[1]}</td><td><span class="glass-pill">${d[2]}</span></td><td style="text-align: right;"><button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewApp(${i})"><i class="bx bx-show"></i> Details</button></td>`;
+            tb.appendChild(r);
+        }
+        const total = Math.ceil(appRows.length / rowsPP), cont = document.getElementById('app-table-pages'); cont.innerHTML = '';
+        for(let i=1; i<=total; i++) { const b = document.createElement('button'); b.className = 'glass-pagination-btn' + (i === appPage ? ' active' : ''); b.textContent = i; b.onclick = () => { appPage = i; renderAppTable(); }; cont.appendChild(b); }
+    }
+
+    function renderMaintenanceTable() {
+        const tb = document.getElementById('maint-table-body'); if(!tb) return;
+        tb.innerHTML = '';
+        const start = (maintPage-1)*rowsPP, end = Math.min(start+rowsPP, maintRows.length);
+        for(let i=start; i<end; i++) {
+            const d = maintRows[i]; const r = document.createElement('tr');
+            r.innerHTML = `
+                <td><strong>Apartment ${d[1]}</strong></td>
+                <td><span class="glass-pill">${d[2]}</span></td>
+                <td>${d[3]}</td>
+                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${d[4] || '—'}</td>
+                <td style="text-align: right;">
+                    <button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewMaintenance(${i})">
+                        <i class="bx bx-show"></i> View
+                    </button>
+                </td>`;
+            tb.appendChild(r);
+        }
+        const total = Math.ceil(maintRows.length / rowsPP), cont = document.getElementById('maint-table-pages'); if(!cont) return;
+        cont.innerHTML = '';
+        for(let i=1; i<=total; i++) { 
+            const b = document.createElement('button'); 
+            b.className = 'glass-pagination-btn' + (i === maintPage ? ' active' : ''); 
+            b.textContent = i; 
+            b.onclick = () => { maintPage = i; renderMaintenanceTable(); }; 
+            cont.appendChild(b); 
+        }
+    }
+
+    function renderReviewTable() {
+        const tb = document.getElementById('review-table-body'); if(!tb) return;
+        tb.innerHTML = '';
+        const start = (reviewPage - 1) * rowsPP, end = Math.min(start + rowsPP, reviewRows.length);
+        if (!reviewRows.length) {
+            tb.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:rgba(255,255,255,0.55);">No reviews found.</td></tr>';
+        }
+        for (let i = start; i < end; i++) {
+            const d = reviewRows[i]; const r = document.createElement('tr');
+            r.innerHTML = `
+                <td><strong>${d[1]}</strong></td>
+                <td>Apartment ${d[2]}</td>
+                <td>${d[3]}<br><small style="color: rgba(255,255,255,0.45);">${d[4]}</small></td>
+                <td><span class="review-score-pill">${d[5]}/10</span></td>
+                <td style="text-align: right;">
+                    <button class="glass-btn-save" style="padding: 0.4rem 1.2rem; font-size: 0.85rem;" onclick="event.stopPropagation(); viewReview(${i})">
+                        <i class="bx bx-show"></i> View
+                    </button>
+                </td>`;
+            tb.appendChild(r);
+        }
+        const total = Math.ceil(reviewRows.length / rowsPP), cont = document.getElementById('review-table-pages'); if(!cont) return;
+        cont.innerHTML = '';
+        for(let i=1; i<=total; i++) {
+            const b = document.createElement('button');
+            b.className = 'glass-pagination-btn' + (i === reviewPage ? ' active' : '');
+            b.textContent = i;
+            b.onclick = () => { reviewPage = i; renderReviewTable(); };
+            cont.appendChild(b);
+        }
+    }
+
+    window.viewRes = function(idx) {
+        const d = resRows[idx]; document.getElementById('view-res-name').textContent = d[0]; document.getElementById('view-res-address').textContent = d[1];
+        const ir = document.getElementById('view-res-image-row'); if(d[2]) { document.getElementById('view-res-image').src = '/uploads/images/' + d[2]; ir.style.display = 'flex'; } else ir.style.display = 'none';
+        document.getElementById('view-res-delete-token').value = d[7]; document.getElementById('view-res-delete-form').action = deleteResUrlTemplate.replace('ID_PLACEHOLDER', d[3]);
+        document.getElementById('view-res-modify-btn').onclick = () => {
+            const f = document.getElementById('res-edit-form'); f.action = editResUrlTemplate.replace('ID_PLACEHOLDER', d[3]);
+            f.querySelector('[name*="nomR"]').value = d[0]; f.querySelector('[name*="adresse"]').value = d[1];
+            f.querySelector('[name*="nAppartements"]').value = d[4]; f.querySelector('[name*="nEtages"]').value = d[5];
+            // nBlocs (multiple)
+            const blocs = d[6].split(',');
+            const chks = f.querySelectorAll('[name*="nBlocs"]');
+            chks.forEach(c => c.checked = blocs.includes(c.value));
+            openModal('res-edit-modal');
+        };
+        // 1. Explicitly mark the modal as active before the switcher starts
+        const vModal = document.getElementById('res-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('res-view-modal');
+    };
+    window.viewApp = function(idx) {
+        const d = appRows[idx]; document.getElementById('view-app-num').textContent = d[0]; document.getElementById('view-app-res').textContent = d[1]; document.getElementById('view-app-status').textContent = d[2];
+        document.getElementById('view-app-delete-token').value = d[15]; document.getElementById('view-app-delete-form').action = deleteAppUrlTemplate.replace('ID_PLACEHOLDER', d[3]);
+        document.getElementById('view-app-modify-btn').onclick = () => {
+            const f = document.getElementById('app-edit-form'); f.action = editAppUrlTemplate.replace('ID_PLACEHOLDER', d[3]);
+            f.querySelector('[name*="residence"]').value = d[4];
+            f.querySelector('[name*="user"]').value = d[5];
+            f.querySelector('[name*="typeA"]').value = d[6];
+            f.querySelector('[name*="parking"]').checked = d[7] === 'true';
+            f.querySelector('[name*="disponible"]').checked = d[2] === 'Available';
+            f.querySelector('[name*="bloc"]').value = d[8];
+            f.querySelector('[name*="floor"]').value = d[9];
+            f.querySelector('[name*="number"]').value = d[0];
+            f.querySelector('[name*="superficie"]').value = d[11] !== '—' ? d[11] : '';
+            f.querySelector('[name*="prix_location"]').value = d[12] !== '—' ? d[12] : '';
+            f.querySelector('[name*="prix_vente"]').value = d[13] !== '—' ? d[13] : '';
+            f.querySelector('[name*="date_construction"]').value = d[14] !== '—' ? d[14] : '';
+            openModal('app-edit-modal');
+            setupEditFormPrediction();
+        };
+        // Update View Modal fields
+        document.getElementById('view-app-superficie').textContent = d[11] !== '—' ? d[11] + ' m²' : '—';
+        document.getElementById('view-app-rent').textContent = d[12] !== '—' ? d[12] + ' TND/month' : '—';
+        document.getElementById('view-app-sale').textContent = d[13] !== '—' ? d[13] + ' TND' : '—';
+        document.getElementById('view-app-date').textContent = d[14];
+        
+        // AI Info
+        const prediction = d[16] !== '—' ? parseInt(d[16]).toLocaleString('fr-FR') + ' TND' : '—';
+        document.getElementById('view-app-prediction').textContent = prediction;
+        document.getElementById('view-app-maintenance-ia').textContent = d[17] || 'Aucune recommandation générée.';
+        
+        document.getElementById('btn-generate-maintenance').onclick = () => generateMaintenancePrediction(d[3], idx);
+
+        // 1. Explicitly mark the modal as active before the switcher starts
+        const vModal = document.getElementById('app-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('app-view-modal');
+    };
+
+    window.viewMaintenance = function(idx) {
+        const d = maintRows[idx];
+        document.getElementById('view-maint-app').textContent = 'Apartment ' + d[1];
+        document.getElementById('view-maint-etat').textContent = d[2];
+        document.getElementById('view-maint-plomberie').textContent = d[5];
+        document.getElementById('view-maint-elec').textContent = d[6];
+        document.getElementById('view-maint-chauffage').textContent = d[7];
+        document.getElementById('view-maint-date').textContent = d[3];
+        document.getElementById('view-maint-desc').textContent = d[4] || '—';
+        document.getElementById('view-maint-ia').textContent = d[8];
+
+        const vModal = document.getElementById('maint-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('maint-view-modal');
+    };
+
+    window.viewReview = function(idx) {
+        const d = reviewRows[idx];
+        document.getElementById('view-review-residence').textContent = d[1];
+        document.getElementById('view-review-apartment').textContent = 'Apartment ' + d[2];
+        document.getElementById('view-review-user').textContent = `${d[3]} (${d[4]})`;
+        document.getElementById('view-review-score').textContent = `${d[5]}/10`;
+
+        document.getElementById('view-review-delete-token').value = d[7];
+        document.getElementById('view-review-delete-form').action = deleteReviewUrlTemplate.replace('ID_PLACEHOLDER', d[0]);
+        document.getElementById('view-review-modify-btn').onclick = () => {
+            const f = document.getElementById('review-edit-form');
+            f.action = editReviewUrlTemplate.replace('ID_PLACEHOLDER', d[0]);
+            document.getElementById('review-edit-token').value = d[6];
+            setReviewStarValue('review-edit-score', d[5]);
+            openModal('review-edit-modal');
+        };
+
+        const vModal = document.getElementById('review-view-modal');
+        if (vModal) {
+            vModal.style.display = 'flex';
+            void vModal.offsetWidth;
+            vModal.classList.add('active');
+        }
+        openModal('review-view-modal');
+    };
+
+    function setReviewStarValue(inputId, value) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const numericValue = Math.max(0, Math.min(10, parseInt(value || 0, 10)));
+        input.value = numericValue;
+        document.querySelectorAll(`.review-star-picker[data-target="${inputId}"] .review-star-option`).forEach(btn => {
+            btn.classList.toggle('active', Number(btn.dataset.value) <= numericValue);
+        });
+        const caption = document.querySelector(`[data-caption-for="${inputId}"]`);
+        if (caption) caption.textContent = `${numericValue}/10 stars selected`;
+    }
+
+    function initReviewStarPickers() {
+        document.querySelectorAll('.review-star-picker').forEach(picker => {
+            const target = picker.dataset.target;
+            if (!target || picker.dataset.ready === 'true') return;
+            picker.dataset.ready = 'true';
+            for (let score = 0; score <= 10; score++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'review-star-option';
+                btn.dataset.value = score;
+                btn.innerHTML = score === 0 ? '0' : `${score}<i class='bx bxs-star'></i>`;
+                btn.addEventListener('click', () => setReviewStarValue(target, score));
+                picker.appendChild(btn);
+            }
+            setReviewStarValue(target, document.getElementById(target)?.value || 0);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const sl = document.getElementById('residence-switcher-slider'), ts = document.querySelectorAll('.premium-switcher-tab'), ps = document.querySelectorAll('.residence-page-content');
+        const tabWidth = ts.length ? (100 / ts.length) : 25;
+        ts.forEach((t, i) => t.addEventListener('click', () => {
+            ts.forEach(x => x.classList.remove('active')); t.classList.add('active'); sl.style.left = (i * tabWidth) + '%'; sl.style.width = tabWidth + '%';
+            ps.forEach(p => p.style.display = p.dataset.page === t.dataset.page ? 'block' : 'none');
+            const as = document.querySelector(`.residence-page-content[data-page="${t.dataset.page}"] .glass-switcher`); if(as) switchGlassFace('main', as.id);
+        }));
+        sl.style.width = tabWidth + '%'; 
+        renderResTable(); 
+        renderAppTable(); 
+        renderMaintenanceTable();
+        renderReviewTable();
+        initReviewStarPickers();
+        setReviewStarValue('review-add-score', 0);
+        updateResSortIcon();
+        updateAppSortIcon();
+        updateMaintSortIcon();
+        updateReviewSortIcon();
+        switchGlassFace('main', 'residenceGlassSwitcher');
+
+        document.getElementById('res-sort-dir-pill').onclick = () => { resSortDir = resSortDir === 'asc' ? 'desc' : 'asc'; updateResSortIcon(); filterSortResidences(); };
+        document.getElementById('app-sort-dir-pill').onclick = () => { appSortDir = appSortDir === 'asc' ? 'desc' : 'asc'; updateAppSortIcon(); filterSortAppartements(); };
+        document.getElementById('maint-sort-dir-pill').onclick = () => { maintSortDir = maintSortDir === 'asc' ? 'desc' : 'asc'; updateMaintSortIcon(); filterSortMaintenances(); };
+        const reviewSortDirPill = document.getElementById('review-sort-dir-pill');
+        if (reviewSortDirPill) reviewSortDirPill.onclick = () => { reviewSortDir = reviewSortDir === 'asc' ? 'desc' : 'asc'; updateReviewSortIcon(); filterSortReviews(); };
+
+        document.querySelector('.res-search-input').oninput = () => filterSortResidences();
+        document.querySelector('.app-search-input').oninput = () => filterSortAppartements();
+        document.querySelector('.maint-search-input').oninput = () => filterSortMaintenances();
+        const reviewSearchInput = document.querySelector('.review-search-input');
+        if (reviewSearchInput) reviewSearchInput.oninput = () => filterSortReviews();
+
+        document.getElementById('res-btn-add').onclick = () => openModal('res-add-modal');
+        const reviewAddBtn = document.getElementById('review-btn-add');
+        if (reviewAddBtn) reviewAddBtn.onclick = () => openModal('review-add-modal');
+
+        const notify = (icon, title, text) => {
+            if (window.Swal) {
+                Swal.fire({ icon, title, text, background: '#1a1a1a', color: '#fff', confirmButtonColor: '#ff6b6b' });
+            } else {
+                alert(text || title);
+            }
+        };
+        const bindReviewAjax = (form, confirmMessage = null) => {
+            if (!form) return;
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                const submit = () => {
+                    fetch(form.action, {
+                        method: form.method || 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: new FormData(form)
+                    })
+                    .then(async response => {
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok || data.success === false) {
+                            throw new Error(data.message || 'Review action failed.');
+                        }
+                        notify('success', 'Done', data.message || 'Review saved.');
+                        setTimeout(() => window.location.reload(), 500);
+                    })
+                    .catch(error => notify('error', 'Review Error', error.message));
+                };
+
+                if (!confirmMessage) {
+                    submit();
+                    return;
+                }
+
+                if (window.Swal) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: confirmMessage,
+                        text: 'This cannot be undone.',
+                        showCancelButton: true,
+                        confirmButtonText: 'Delete',
+                        background: '#1a1a1a',
+                        color: '#fff',
+                        confirmButtonColor: '#ff4d4d'
+                    }).then(result => { if (result.isConfirmed) submit(); });
+                } else if (confirm(confirmMessage)) {
+                    submit();
+                }
+            });
+        };
+        bindReviewAjax(document.getElementById('review-add-form'));
+        bindReviewAjax(document.getElementById('review-edit-form'));
+        bindReviewAjax(document.getElementById('view-review-delete-form'), 'Delete this review?');
+        
+        // Modified to initialize dropdowns when modal opens
+        document.getElementById('app-btn-add').onclick = () => {
+            openModal('app-add-modal');
+            
+            // Small delay to ensure modal is fully rendered
+            setTimeout(() => {
+                initApartmentDropdowns();
+                setupAddFormPrediction();
+            }, 150);
+        };
+        
+        function setupAddFormPrediction() {
+            const form = document.getElementById('app-add-form');
+            const superficieInput = form.querySelector('[name*="superficie"]');
+            const typeInput = form.querySelector('[name*="typeA"]');
+            const targetEl = document.getElementById('add-app-prediction');
+            const spinner = document.getElementById('add-prediction-spinner');
+
+            if (!superficieInput || !typeInput) return;
+
+            const update = () => {
+                const s = superficieInput.value;
+                const t = typeInput.value;
+                if (s && t) fetchPrediction(s, t, targetEl, spinner);
+            };
+
+            superficieInput.addEventListener('input', update);
+            typeInput.addEventListener('change', update);
+        }
+
+        function setupEditFormPrediction() {
+            const form = document.getElementById('app-edit-form');
+            const superficieInput = form.querySelector('[name*="superficie"]');
+            const typeInput = form.querySelector('[name*="typeA"]');
+            const targetEl = document.getElementById('edit-app-prediction');
+            const spinner = document.getElementById('edit-prediction-spinner');
+
+            if (!superficieInput || !typeInput) return;
+
+            const update = () => {
+                const s = superficieInput.value;
+                const t = typeInput.value;
+                if (s && t) fetchPrediction(s, t, targetEl, spinner);
+            };
+
+            superficieInput.addEventListener('input', update);
+            typeInput.addEventListener('change', update);
+            
+            // Initial update
+            update();
+        }
+
+        function fetchPrediction(superficie, type, targetEl, spinner) {
+            if (spinner) spinner.style.display = 'block';
+            
+            fetch("{{ path('prediction_prix') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ superficie: superficie, type: type })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    targetEl.textContent = data.formatted_price;
+                    targetEl.style.color = '#00c6ff';
+                } else {
+                    targetEl.textContent = 'Indisponible';
+                }
+            })
+            .catch(() => {
+                targetEl.textContent = 'Erreur';
+            })
+            .finally(() => {
+                if (spinner) spinner.style.display = 'none';
+            });
+        }
+
+        window.generateMaintenancePrediction = function(id, dataIdx) {
+            const btn = document.getElementById('btn-generate-maintenance');
+            const display = document.getElementById('view-app-maintenance-ia');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> Analyse en cours...';
+            display.style.opacity = '0.5';
+
+            fetch(`/residence/appartement/${id}/predict-maintenance`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    display.textContent = data.prediction;
+                    display.style.opacity = '1';
+                    display.style.color = '#fff';
+                    
+                    // Update main data array for future views without refresh
+                    const mainIdx = appRows[dataIdx][3] == id ? dataIdx : -1; // Finding correct index just in case of filtering
+                    if (mainIdx !== -1) {
+                        appRows[mainIdx][17] = data.prediction;
+                    }
+                    // Find in global data as well
+                    const globalIdx = appartementsData.findIndex(row => row[3] == id);
+                    if (globalIdx !== -1) {
+                        appartementsData[globalIdx][17] = data.prediction;
+                    }
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Analyse Impossible',
+                        text: data.message,
+                        background: '#1a1a1a',
+                        color: '#fff',
+                        confirmButtonColor: '#00c6ff'
+                    });
+                }
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bx bx-refresh"></i> Réanalyser avec l\'IA';
+            });
+        };
+
+        function initApartmentDropdowns() {
+            // Try multiple selectors to find the residence dropdown
+            const residenceSelect = document.querySelector('#app-add-form select[name*="residence"]') ||
+                                  document.querySelector('select[name*="residence"]') ||
+                                  document.querySelector('#app-add-form select');
+            
+            if (!residenceSelect) {
+                console.error('Could not find residence select!');
+                return;
+            }
+
+            const blocSelect = document.getElementById('app-bloc-select');
+            const floorSelect = document.getElementById('app-floor-select');
+            const numberSelect = document.getElementById('app-number-select');
+            const blocInput = document.getElementById('app-bloc-field');
+            const floorInput = document.getElementById('app-floor-field');
+            const numberInput = document.getElementById('app-number-field');
+
+            console.log('Initializing apartment dropdowns...');
+            console.log('Residence select:', residenceSelect);
+
+            // Sync selects with hidden inputs
+            if (blocSelect && blocInput) {
+                blocSelect.addEventListener('change', () => blocInput.value = blocSelect.value);
+            }
+            if (floorSelect && floorInput) {
+                floorSelect.addEventListener('change', () => floorInput.value = floorSelect.value);
+            }
+            if (numberSelect && numberInput) {
+                numberSelect.addEventListener('change', () => numberInput.value = numberSelect.value);
+            }
+
+            // Remove any existing listener and add new one
+            const newResidenceSelect = residenceSelect.cloneNode(true);
+            residenceSelect.parentNode.replaceChild(newResidenceSelect, residenceSelect);
+
+            // When residence changes, populate dropdowns
+            newResidenceSelect.addEventListener('change', function() {
+                const selectedResId = this.value;
+                console.log('Residence selected:', selectedResId);
+                
+                // Reset all dropdowns
+                if (blocSelect) {
+                    blocSelect.innerHTML = '<option value="">Select Bloc</option>';
+                    if (blocInput) blocInput.value = '';
+                }
+                if (floorSelect) {
+                    floorSelect.innerHTML = '<option value="">Select Floor</option>';
+                    if (floorInput) floorInput.value = '';
+                }
+                if (numberSelect) {
+                    numberSelect.innerHTML = '<option value="">Select Apartment</option>';
+                    if (numberInput) numberInput.value = '';
+                }
+                
+                if (!selectedResId) return;
+
+                // Find residence data
+                const resData = residencesData.find(r => r[3] == selectedResId);
+                console.log('Found residence data:', resData);
+                
+                if (!resData) {
+                    console.error('No data found for residence ID:', selectedResId);
+                    return;
+                }
+
+                // Parse residence data
+                const blocsString = resData[6] || '';
+                const blocsArray = blocsString ? blocsString.split(',').map(b => b.trim()).filter(b => b) : [];
+                const nEtages = parseInt(resData[5]) || 0;
+                const nAppartements = parseInt(resData[4]) || 0;
+
+                console.log('Populating - Blocs:', blocsArray, 'Floors:', nEtages, 'Apartments:', nAppartements);
+
+                // Populate Bloc dropdown
+                if (blocSelect && blocsArray.length > 0) {
+                    blocsArray.forEach(bloc => {
+                        const option = document.createElement('option');
+                        option.value = bloc;
+                        option.textContent = `Bloc ${bloc}`;
+                        blocSelect.appendChild(option);
+                    });
+                    console.log('Populated', blocsArray.length, 'blocs');
+                }
+
+                // Populate Floor dropdown
+                if (floorSelect && nEtages > 0) {
+                    for (let i = 1; i <= nEtages; i++) {
+                        const option = document.createElement('option');
+                        option.value = i;
+                        option.textContent = `Floor ${i}`;
+                        floorSelect.appendChild(option);
+                    }
+                    console.log('Populated', nEtages, 'floors');
+                }
+
+                // Populate Apartment Number dropdown
+                if (numberSelect && nAppartements > 0) {
+                    for (let i = 1; i <= nAppartements; i++) {
+                        const option = document.createElement('option');
+                        option.value = i;
+                        option.textContent = `Apartment ${i}`;
+                        numberSelect.appendChild(option);
+                    }
+                    console.log('Populated', nAppartements, 'apartment numbers');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+/* ==========================================================================
+   GLASS SWITCHER SYSTEM v2
+   Bulletproof In-Place Content Transitions
+   ========================================================================== */
+
+.glass-switcher {
+    position: relative;
+    width: 100%;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Face Base ── */
+.glass-switcher-face {
+    width: 100%;
+    transition: opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+        transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+    will-change: transform, opacity;
+}
+
+/* ── Main Face (always in document flow) ── */
+.glass-switcher-face-main {
+    position: relative;
+    z-index: 2;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+/* ── Non-Main Faces (stacked on top, hidden by default) ── */
+.glass-switcher-face-extra,
+.glass-switcher-face-details,
+.glass-switcher-face-participate,
+.glass-switcher-face-edit {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px) scale(0.97);
+    overflow: hidden;
+    visibility: hidden;
+    /* OUT OF FLOW WHEN HIDDEN */
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.4s;
+}
+
+/* ── When a non-main face is ACTIVE ── */
+/* Hide the main face and take it out of flow */
+.glass-switcher[class*="active-"]:not(.active-main) .glass-switcher-face-main {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Reveal the active face and bring it INTO flow */
+.glass-switcher.active-extra .glass-switcher-face-extra,
+.glass-switcher.active-details .glass-switcher-face-details,
+.glass-switcher.active-participate .glass-switcher-face-participate,
+.glass-switcher.active-edit .glass-switcher-face-edit {
+    visibility: visible;
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    z-index: 5;
+    height: auto;
+    overflow: visible;
+}
+
+/* ── SLIDE STYLE (optional class: style-slide) ── */
+.glass-switcher.style-slide .glass-switcher-face-extra,
+.glass-switcher.style-slide .glass-switcher-face-details,
+.glass-switcher.style-slide .glass-switcher-face-participate,
+.glass-switcher.style-slide .glass-switcher-face-edit {
+    transform: translateX(20px);
+}
+
+.glass-switcher.style-slide.active-extra .glass-switcher-face-extra,
+.glass-switcher.style-slide.active-details .glass-switcher-face-details,
+.glass-switcher.style-slide.active-participate .glass-switcher-face-participate,
+.glass-switcher.style-slide.active-edit .glass-switcher-face-edit {
+    transform: translateX(0);
+}
+
+/* ── FLIP STYLE (optional class: style-flip) ── */
+.glass-switcher.style-flip {
+    perspective: 1500px;
+    transform-style: preserve-3d;
+}
+
+.glass-switcher.style-flip .glass-switcher-face-main {
+    transform: rotateY(0deg);
+    backface-visibility: hidden;
+}
+
+.glass-switcher.style-flip .glass-switcher-face-details,
+.glass-switcher.style-flip .glass-switcher-face-edit,
+.glass-switcher.style-flip .glass-switcher-face-extra {
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+}
+
+.glass-switcher.style-flip[class*="active-"]:not(.active-main) .glass-switcher-face-main {
+    transform: rotateY(-180deg);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.glass-switcher.style-flip.active-details .glass-switcher-face-details,
+.glass-switcher.style-flip.active-edit .glass-switcher-face-edit,
+.glass-switcher.style-flip.active-extra .glass-switcher-face-extra {
+    transform: rotateY(0deg);
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 5;
+}
+
+/* ── Utilities ── */
+.glass-switcher-face .card-header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.btn-switcher-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+    font-size: 1.1rem;
+}
+
+.btn-switcher-back:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    transform: translateX(-2px);
+}
+
+[data-theme="light"] .btn-switcher-back {
+    background: rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.08);
+    color: rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="light"] .btn-switcher-back:hover {
+    background: rgba(0, 0, 0, 0.08);
+    border-color: rgba(0, 0, 0, 0.15);
+    color: #1a1a2e;
+}
+
+/* ── Scrollbar Styling ── */
+.glass-switcher-face::-webkit-scrollbar,
+.glass-switcher-content-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.glass-switcher-face::-webkit-scrollbar-track,
+.glass-switcher-content-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.glass-switcher-face::-webkit-scrollbar-thumb,
+.glass-switcher-content-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+}
+
+.glass-switcher-face::-webkit-scrollbar-thumb:hover,
+.glass-switcher-content-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
